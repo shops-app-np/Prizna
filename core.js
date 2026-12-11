@@ -197,6 +197,7 @@ PF.parse = (raw) => {
 
 
 /* ---------- shared data: every phone talks to one Google Sheet (free Apps Script) ---------- */
+PF.V = "5.1";
 const SYNC_COLS = ["items","purchases","sales","returns","orders","customers","credit","suppliers","supplierTx","expenses","closings","alerts","audit","offers","adjust","qrs","docs","staff","leaves","staffTx","salaryPays","taxes","devices"];
 const SET_KEYS = ["shop","login","ownerName","phones","email","cats","cols","socials","delivery","exchange","sizeChart","legal","help","opts"];
 PF.syncCfg = () => { try { return JSON.parse(localStorage.getItem("pf-sync") || "{}"); } catch(e) { return {}; } };
@@ -216,7 +217,7 @@ PF.recomputeStock = () => { const S = PF.S, mv = {}; const add = (id, q) => { if
     it.bought = S.purchases.filter(p => p.item === it.id).reduce((a, p) => a + (+p.qty || 0), 0); }); };
 const settingsRec = () => { const o = {}; SET_KEYS.forEach(k => o[k] = PF.S[k]); return o; };
 PF.uploadImgs = async (limit = 6) => { let up = []; try { up = JSON.parse(localStorage.getItem("pf-imgup") || "[]"); } catch(e) {}
-  const S = PF.S, ids = new Set(); S.items.forEach(i => (i.photos||[]).forEach(x => ids.add(x))); S.qrs.forEach(q => q.img && ids.add(q.img)); S.docs.forEach(d => d.img && ids.add(d.img));
+  const S = PF.S, ids = new Set(); S.items.forEach(i => (i.photos||[]).forEach(x => ids.add(x))); S.qrs.forEach(q => q.img && ids.add(q.img)); S.docs.forEach(d => (d.pages||[]).forEach(x => ids.add(x)));
   S.staff.forEach(s => s.photo && ids.add(s.photo)); S.taxes.forEach(t => (t.photos||[]).forEach(x => ids.add(x)));
   let n = 0; for (const id of ids) { if (up.includes(id) || n >= limit) continue;
     const d = await idb("img","readonly", st => st.get(id)); if (!d) continue;
