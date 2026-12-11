@@ -90,11 +90,20 @@ PF.defaultState = () => ({
 
 /* ---------- audit + alerts ---------- */
 PF.log = (action, detail) => { PF.S.audit.unshift({t:Date.now(), who:PF.whoName(), role:PF.role, action, detail}); if (PF.S.audit.length > 3000) PF.S.audit.length = 3000; };
-PF.beep = (strong) => { try { const A = new (window.AudioContext||window.webkitAudioContext)(); const o = A.createOscillator(), g = A.createGain();
-  o.connect(g); g.connect(A.destination); o.frequency.value = strong ? 520 : 880; g.gain.value = .15; o.start();
-  setTimeout(() => { o.frequency.value = strong ? 380 : 660; }, 180); setTimeout(() => { o.stop(); A.close(); }, 420); } catch(e) {}
-  try { navigator.vibrate && navigator.vibrate(strong ? [200,80,200] : 120); } catch(e) {} };
-PF.alert = (kind, msg, data) => { PF.S.alerts.unshift({id:PF.uid("al"), t:Date.now(), kind, msg, who:PF.whoName(), role:PF.role, seen:false, data:data||null}); PF.save(); };
+/* bell sound: "ting-ring" with the phone's sound mode (sound / vibrate / silent) */
+PF.soundMode = () => (PF.S && PF.S.opts && PF.S.opts.sound) || "sound";
+PF.ring = (strong) => { const m = PF.soundMode(); if (m === "silent") return;
+  try { navigator.vibrate && navigator.vibrate(strong ? [250,100,250,100,250] : [180,90,180]); } catch(e) {}
+  if (m !== "sound") return;
+  try { const A = new (window.AudioContext||window.webkitAudioContext)(), now = A.currentTime;
+    const tone = (f, at, len, vol) => { const o = A.createOscillator(), g = A.createGain(); o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(A.destination);
+      g.gain.setValueAtTime(0.0001, now + at); g.gain.exponentialRampToValueAtTime(vol, now + at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + at + len); o.start(now + at); o.stop(now + at + len + 0.05); };
+    const notes = strong ? [[1046,0],[784,.18],[1046,.36],[784,.54]] : [[1318,0],[988,.2]];
+    notes.forEach(([f,at]) => { tone(f, at, .55, .35); tone(f*2.01, at, .3, .08); });
+    setTimeout(() => A.close(), 1600); } catch(e) {} };
+PF.beep = PF.ring;
+PF.alert = (kind, msg, data) => { PF.S.alerts.unshift({id:PF.uid("al"), t:Date.now(), kind, msg, who:PF.whoName(), role:PF.role, seen:false, data:data||null}); PF.save();
+  if (kind !== "price") PF.ring(false); if (PF.onAlert) PF.onAlert(kind); };
 
 /* ---------- who is using ---------- */
 PF.role = ""; PF.staffName = "";
@@ -120,10 +129,12 @@ PF.expectedPrice = it => { const o = PF.offerFor(it); return o ? Math.round(it.p
 const has = (t, words) => words.split(/\s+/).filter(Boolean).some(w => t.includes(w.toLowerCase()));
 function norm(s){ let t = " " + String(s).toLowerCase().replace(/[०-९]/g, d => NEP.indexOf(d)).replace(/[।]/g, ",") + " ";
   t = t.replace(/(\d+)\s*(?:हजार|hajar|thousand)\s*(?:(\d+)\s*(?:सय|saya|sau|hundred))?/g, (m,a,b) => " " + (+a*1000 + (b ? +b*100 : 0)) + " ");
-  t = t.replace(/(\d+)\s*(?:सय|saya|sau|hundred)/g, (m,a) => " " + (+a*100) + " "); return t; }
-const SIZE_RE = /(?:^|[\s,])(xxxl|xxl|xl|xs|s|m|l|free size|free|फ्रि|मिडियम|medium|लार्ज|large|स्मल|small|एक्स ?एल|डबल एक्स ?एल|\d{1,2}-\d{1,2}(?:\s*(?:yrs|years|year|वर्ष|बर्ष|barsa))?|(?:size|साइज)\s*\d{2}|\d{2}\s*(?:साइज|size))(?=[\s,]|साइज|size|को|$)/gi;
+  t = t.replace(/(\d+)\s*(?:सय|saya|sau|hundred)/g, (m,a) => " " + (+a*100) + " ");
+  t = t.replace(/(?:टी|टि|t)[\s-]*(?:सर्ट|शर्ट|shirt)/g, "टिसर्ट").replace(/बेच्नु\s*पर्ने|बेच्नुपर्ने|बेच्नु/g, "बेच्ने").replace(/किन्नु\s*भएको|किनिएको|किनें|किनेँ/g, "किनेको");
+  return t; }
+const SIZE_RE = /(?:^|[\s,])(xxxl|xxl|xl|xs|s|m|l|free size|free|फ्रि|मिडियम|medium|लार्ज|large|स्मल|small|सानो|ठूलो|ठुलो|एक्स ?एल|डबल एक्स ?एल|\d{1,2}-\d{1,2}(?:\s*(?:yrs|years|year|वर्ष|बर्ष|barsa))?|(?:size|साइज)\s*\d{2}|\d{2}\s*(?:साइज|size))(?=[\s,]|साइज|size|को|$)/gi;
 function sizeOf(tok){ tok = tok.trim().toLowerCase();
-  if (/मिडियम|medium/.test(tok)) return "M"; if (/लार्ज|large/.test(tok)) return "L"; if (/स्मल|small/.test(tok)) return "S";
+  if (/मिडियम|medium/.test(tok)) return "M"; if (/लार्ज|large|ठूलो|ठुलो/.test(tok)) return "L"; if (/स्मल|small|सानो/.test(tok)) return "S";
   if (/डबल एक्स ?एल/.test(tok)) return "XXL"; if (/एक्स ?एल/.test(tok)) return "XL"; if (/free|फ्रि/.test(tok)) return "Free";
   const yr = tok.match(/(\d{1,2}-\d{1,2})/); if (yr) return yr[1] + " yrs"; const sz = tok.match(/(?:size|साइज)\s*(\d{2})/) || tok.match(/(\d{2})\s*(?:साइज|size)/); if (sz) return sz[1];
   return tok.toUpperCase(); }
@@ -135,45 +146,131 @@ function partOf(t){ const o = {};
   o.mixed = has(t, D.MIXW);
   o.for = has(t, D.FOR[2][3]) ? "kids" : has(t, D.FOR[1][3]) ? "men" : has(t, D.FOR[0][3]) ? "women" : "";
   const sz = [...t.matchAll(SIZE_RE)].map(m => sizeOf(m[1])); o.size = sz[0] || "";
-  const qm = t.match(/(\d+)\s*(?:वटा|ota|wata|थान|than|pcs|pc|piece|pieces|ta|जोर|jor)(?=[\s,]|$)/) || t.match(/sold\s+(\d+)\s/); o.qty = qm ? +qm[1] : 0;
+  const qm = t.match(/(\d+)\s*(?:वटा|ओटा|ota|wata|थान|than|pcs|pc|piece|pieces|पिस|पीस|ta|जोर|jor)(?=[\s,]|$)/) || t.match(/sold\s+(\d+)\s/); o.qty = qm ? +qm[1] : 0;
   const cm = t.match(/(\d+)\s*(?:रुपैयाँ|rupees|rs)?\s*(?:मा|ma|in|को|ko)?\s*(?:ल्याएको|ल्याएँ|ल्याए|ल्यायो|किनेको|किनें|किनेँ|lyayeko|lyaye|kineko|kine|bought|cost)/); o.cost = cm ? +cm[1] : 0;
   const pm = t.match(/(\d+)\s*(?:रुपैयाँ|rupees|rs)?\s*(?:मा|ma|को|ko)?\s*(?:बेच्ने|bechne|selling|sell|price|बिक्री)/); o.price = pm ? +pm[1] : 0;
   const nums = (t.match(/\d+/g)||[]).map(Number).filter(n => n >= 50 && n !== o.qty && n !== o.cost && n !== o.price && !(o.size && o.size.startsWith(String(n))));
-  o.loose = nums; return o; }
+  o.loose = nums; o.txt = t; return o; }
 PF.parse = (raw) => {
   const t = norm(raw);
-  const kind = /बेचें|बेचे|बेचेँ|बेच्यो|बेचियो|bechye|beche|bechyo|becheko|sold|बिक्री गरें/.test(t) ? "sale"
-    : /ल्याएँ|ल्याए|ल्याएको|ल्यायो|किनें|किनेँ|किनेको|lyaye|lyayeko|kine|kineko|bought|आयो|नयाँ|naya|new stock|stock/.test(t) ? "stock" : "";
+  const kind = /बेचें|बेचे |बेचेँ|बेच्यो|बेचियो|bechye|beche |bechyo|becheko|sold|बिक्री गरें/.test(t) ? "sale"
+    : /ल्याएँ|ल्याए|ल्याएको|ल्यायो|किनेको|lyaye|lyayeko|kine|kineko|bought|आयो|नयाँ|naya|new stock|stock/.test(t) ? "stock" : "";
   const whole = partOf(t);
-  const sm = t.match(/(\S+?)\s*(?:बाट|bata)(?=[\s,]|$)/) || t.match(/from\s+(\w+)/); const sup = sm && !/\d/.test(sm[1]) ? sm[1] : "";
-  // split into parts by comma / "र" / "and"; a new part starts when a new size appears
-  let pieces = t.split(/,|;|\s+र\s+|\s+and\s+/).map(x => " " + x.trim() + " ").filter(x => x.trim());
-  let parts = pieces.map(partOf);
-  // if one piece holds several sizes, split it at each size
-  if (parts.length === 1) { const ms = [...t.matchAll(SIZE_RE)]; if (ms.length > 1) { const cuts = ms.map(m => m.index); parts = cuts.map((c,i) => partOf(" " + t.slice(c, cuts[i+1] ?? t.length) + " ")); } }
-  // drop context-only pieces, then inherit missing values from the whole sentence
+  // supplier: up to two words before "बाट"
+  const STOP = /^(?:चाहिँ|चाहि|मैले|हामीले|सबै|अनि|र|को|मा|पनि|यो|त्यो|ले)$/;
+  let sup = ""; const sm = t.match(/((?:\S+\s+){0,2}\S+?)\s*(?:बाट|bata)(?=[\s,]|$)/) || t.match(/from\s+(\w+(?:\s\w+)?)/);
+  if (sm) sup = sm[1].split(/\s+/).filter(w => w && !STOP.test(w) && !/\d/.test(w)).join(" ").replace(/^(?:चाहिँ|चाहि)\s*/, "");
+  const credit = /उधारो|udharo|credit|बाँकी राखेर|पछि तिर्ने/.test(t) && !/नगद|cash/.test(t.replace(/उधारो.*$/, ""));
+  // cut the sentence into parts: at every size word if there are 2+, else at commas / "र" / "and"
+  const sizes = [...t.matchAll(SIZE_RE)];
+  let parts;
+  if (sizes.length > 1) { const cuts = sizes.map(m => m.index); cuts[0] = 0; parts = cuts.map((c0,i) => partOf(" " + t.slice(c0, cuts[i+1] ?? t.length) + " ")); }
+  else { parts = t.split(/,|;|\s+र\s+|\s+and\s+/).map(x => " " + x.trim() + " ").filter(x => x.trim()).map(partOf);
+    if (parts.length > 1 && parts.filter(p => p.size || p.qty || p.cost).length <= 1) parts = [whole]; }
   let sharedPrice = 0;
   if (parts.length > 1) parts = parts.filter(p => { if (p.price && !p.size && !p.qty && !p.cost) { sharedPrice = p.price; return false; } return true; });
-  let rows = parts.filter(p => p.size || p.qty || p.cost || p.price || p.loose.length || (p.cols.length && parts.length > 1 && (p.qty||p.size)));
-  if (!rows.length) rows = [whole];
-  rows = rows.map(p => {
-    const r = {cat: p.cat || whole.cat, cols: (whole.mixed && whole.cols.length > p.cols.length) ? whole.cols : (p.cols.length ? p.cols : whole.cols), mixed: p.mixed || whole.mixed, for: p.for || whole.for, size: p.size, qty: p.qty, cost: p.cost, price: p.price};
-    if (kind === "stock") { if (!r.cost && p.loose.length) r.cost = p.loose[0]; if (!r.price && p.loose.length > 1) r.price = p.loose[1]; }
-    if (kind === "sale" && !r.price && p.loose.length) r.price = Math.max(...p.loose);
-    return r; });
-  // shared selling price written once for all sizes
+  let keep = parts.filter(p => p.size || p.qty || p.cost || p.price || p.loose.length);
+  if (!keep.length) keep = [whole];
+  let rows = [], prevCols = null;
+  keep.forEach(p => {
+    const same = /सेम|same|उही|उस्तै|त्यही|त्यस्तै/.test(p.txt);
+    let cols = p.cols.length ? p.cols : (same && prevCols) ? prevCols : (prevCols || whole.cols);
+    const mixed = p.mixed || (keep.length === 1 && whole.mixed);
+    const base = {cat: p.cat || whole.cat, mixed, for: p.for || whole.for, size: p.size, qty: p.qty, cost: p.cost, price: p.price};
+    if (kind === "stock") { if (!base.cost && p.loose.length) base.cost = p.loose[0]; if (!base.price && p.loose.length > 1) base.price = p.loose[1]; }
+    if (kind === "sale" && !base.price && p.loose.length) base.price = Math.max(...p.loose);
+    prevCols = cols;
+    if (kind === "stock" && cols.length > 1 && !mixed) {
+      const n = cols.length, each = base.qty && base.qty % n === 0 ? base.qty / n : 0;
+      cols.forEach(cl => rows.push({...base, cols:[cl], qty: base.qty ? each : 0, hint: base.qty && !each ? `${base.qty} pcs total for ${n} colours · ${n} रङमा जम्मा ${base.qty} थान` : ""}));
+    } else rows.push({...base, cols});
+  });
   if (kind === "stock" && (sharedPrice || whole.price)) rows.forEach(r => { if (!r.price) r.price = sharedPrice || whole.price; });
-  // a name the app does not know yet
   let unknown = "";
   if (!whole.cat) { let w = t;
     [...PF.S.cols.map(c => c.words + " " + c.ne), D.MIXW, ...D.FOR.map(f => f[3])].forEach(ws => ws.split(/\s+/).filter(x => x.length > 1).forEach(x => { w = w.split(x.toLowerCase()).join(" "); }));
-    w = w.replace(SIZE_RE, " ").replace(/\d+/g, " ").replace(/(?:नयाँ|naya|new|stock|ल्याएँ|ल्याए|ल्याएको|किनें|किनेको|बेचें|बेचे|बेच्ने|sold|मा|ma|को|ko|वटा|थान|pcs|ota|wata|ta|रुपैयाँ|rs|साइज|size|बाट|bata|र|and|मैले|हामीले|आज|ले|of|each|at|for|the|a|in)(?=[\s,]|$)/gi, " ").replace(/[,.]/g, " ").replace(/\s+/g, " ").trim();
-    unknown = w.split(" ").slice(0, 4).join(" "); }
-  return {kind, rows, sup, unknown, cat: whole.cat};
+    w = w.replace(SIZE_RE, " ").replace(/\d+/g, " ").replace(/(?:नयाँ|naya|new|stock|ल्याएँ|ल्याए|ल्याएको|किनेको|बेचें|बेचे|बेच्ने|sold|मा|ma|को|ko|वटा|थान|पिस|pcs|ota|wata|ta|रुपैयाँ|rs|साइज|size|बाट|bata|र|and|मैले|हामीले|आज|ले|of|each|at|for|the|a|in|चाहिँ|अनि|लागि|छ|हो|छु)(?=[\s,]|$)/gi, " ").replace(/[,.]/g, " ").replace(/\s+/g, " ").trim();
+    unknown = w.split(" ").slice(0, 3).join(" "); }
+  return {kind, rows, sup, credit, unknown, cat: whole.cat};
 };
 
 /* ---------- money totals ---------- */
 PF.saleNet = s => s.qty * s.price;
 PF.retFor = saleId => PF.S.returns.filter(r => r.sale === saleId).reduce((a,r) => a + r.qty, 0);
 PF.sum = (arr, f) => arr.reduce((a,x) => a + (+f(x)||0), 0);
+
+/* ---------- drawn pictures for items without a photo ---------- */
+(function(){
+let seq = 0;
+const SKIN = "#e9c3a2", HAIR = "#3a2620", NEU = "#d8d2cd", NEU2 = "#bfb7b0", LINE = "rgba(0,0,0,.28)";
+const shade = (hex, k) => { const h = hex.replace("#",""); if (h.length !== 6) return hex; const n = [0,2,4].map(i => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i,i+2),16) * k)))); return "#" + n.map(x => x.toString(16).padStart(2,"0")).join(""); };
+const WOMEN_CATS = "kurta saree blouse lehenga gown top leggings palazzo skirt dupatta teacher";
+function fillDef(cols, mixed, id){
+  const hex = (cols && cols.length ? cols : []).map(c => PF.col(c).hex);
+  if (!hex.length) return {defs:"", f:"#c9b7bd", d:"#a8959b"};
+  if (hex.length === 1 && !mixed) return {defs:"", f:hex[0], d:shade(hex[0], .78)};
+  const cs = hex.length ? hex : ["#c8102e"], w = 6;
+  const stripes = cs.map((c,i) => `<rect x="${i*w}" y="0" width="${w}" height="${cs.length*w}" fill="${c}"/>`).join("");
+  const dots = mixed ? `<circle cx="${w*cs.length/2}" cy="${w*cs.length/2}" r="1.6" fill="#fff" opacity=".85"/><circle cx="2" cy="2" r="1.1" fill="#fff" opacity=".7"/>` : "";
+  return {defs:`<pattern id="p${id}" width="${w*cs.length}" height="${w*cs.length}" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">${stripes}${dots}</pattern>`, f:`url(#p${id})`, d:shade(cs[0], .7)};
+}
+// body parts (adult, viewBox 0 0 100 130)
+const head = (w) => w ? `<ellipse cx="50" cy="15" rx="10" ry="11" fill="${HAIR}"/><circle cx="50" cy="8" r="5" fill="${HAIR}"/><circle cx="50" cy="17" r="8.5" fill="${SKIN}"/><path d="M41.5,14 Q50,5 58.5,14 L58,10 Q50,2 42,10Z" fill="${HAIR}"/>`
+  : `<circle cx="50" cy="16" r="8.5" fill="${SKIN}"/><path d="M41.3,15 Q41,5 50,5 Q59,5 58.7,15 Q56,9 50,9.5 Q44,9 41.3,15Z" fill="${HAIR}"/>`;
+const neck = `<rect x="46.5" y="23" width="7" height="8" fill="${SKIN}"/>`;
+const arms = `<path d="M37,32 L29,70" stroke="${SKIN}" stroke-width="6" stroke-linecap="round"/><path d="M63,32 L71,70" stroke="${SKIN}" stroke-width="6" stroke-linecap="round"/>`;
+const legs = `<rect x="40" y="86" width="8.5" height="37" rx="3" fill="${SKIN}"/><rect x="51.5" y="86" width="8.5" height="37" rx="3" fill="${SKIN}"/><ellipse cx="44" cy="124" rx="6" ry="2.6" fill="#5a4a44"/><ellipse cx="56" cy="124" rx="6" ry="2.6" fill="#5a4a44"/>`;
+const torso = `<path d="M37,30 L63,30 L62,72 L38,72Z" fill="${SKIN}"/>`;
+// neutral fillers
+const nTop = (long) => `<path d="M36,30 L64,30 L65,74 L35,74Z" fill="${NEU}"/>` + (long ? `<path d="M36,31 L28,68 L33,70 L39,42Z M64,31 L72,68 L67,70 L61,42Z" fill="${NEU}"/>` : `<path d="M36,31 L29,46 L34,49 L39,40Z M64,31 L71,46 L66,49 L61,40Z" fill="${NEU}"/>`);
+const nPant = `<path d="M38,72 L62,72 L61,122 L51.5,122 L50,86 L48.5,122 L39,122Z" fill="${NEU2}"/>`;
+const G = {
+ kurta:(f,d)=>`<path d="M38,86 L62,86 L60,122 L52,122 L50,96 L48,122 L40,122Z" fill="${NEU}"/><path d="M36,30 L64,30 L69,60 L67,106 L33,106 L31,60Z" fill="${f}"/><path d="M36,31 L27,64 L33,66 L39,42Z M64,31 L73,64 L67,66 L61,42Z" fill="${f}"/><path d="M46,30 L50,40 L54,30" fill="none" stroke="${d}" stroke-width="1.6"/><path d="M33,104 L67,104" stroke="${d}" stroke-width="2.4"/>`,
+ saree:(f,d)=>`<path d="M37,30 L63,30 L63,47 L37,47Z" fill="${d}"/><path d="M37,31 L31,44 L35,46 L39,38Z M63,31 L69,44 L65,46 L61,38Z" fill="${d}"/><path d="M37,58 L63,58 L71,124 L29,124Z" fill="${f}"/><path d="M29,121 L71,121" stroke="${d}" stroke-width="3"/><path d="M61,29 L68,32 L45,74 L39,69Z" fill="${f}"/><path d="M63,30 L75,40 L73,86 L66,84Z" fill="${f}" stroke="${d}" stroke-width="1.2"/><path d="M50,60 L46,124 M55,60 L54,124" stroke="${d}" stroke-width=".8" opacity=".6"/>`,
+ blouse:(f,d)=>`<path d="M37,58 L63,58 L67,124 L33,124Z" fill="${NEU}"/><path d="M37,30 L63,30 L63,50 L37,50Z" fill="${f}"/><path d="M37,31 L30,46 L35,48 L39,38Z M63,31 L70,46 L65,48 L61,38Z" fill="${f}"/><path d="M44,30 Q50,38 56,30" fill="none" stroke="${d}" stroke-width="1.6"/>`,
+ lehenga:(f,d)=>`<path d="M37,30 L63,30 L63,48 L37,48Z" fill="${f}"/><path d="M37,31 L31,44 L35,46 L39,38Z M63,31 L69,44 L65,46 L61,38Z" fill="${f}"/><path d="M38,56 L62,56 L82,124 L18,124Z" fill="${f}"/><path d="M18,121 L82,121" stroke="${d}" stroke-width="3.5"/><path d="M38,70 L30,121 M50,60 L50,121 M62,70 L70,121" stroke="${d}" stroke-width=".9" opacity=".6"/><path d="M60,29 L66,31 L40,82 L35,78Z" fill="${d}" opacity=".55"/>`,
+ gown:(f,d)=>`<path d="M37,30 L63,30 L61,56 L80,124 L20,124 L39,56Z" fill="${f}"/><path d="M37,31 L28,64 L33,66 L39,42Z M63,31 L72,64 L67,66 L61,42Z" fill="${f}"/><path d="M39,56 L61,56" stroke="${d}" stroke-width="2.4"/><path d="M45,60 L37,122 M55,60 L63,122" stroke="${d}" stroke-width=".9" opacity=".6"/>`,
+ top:(f,d)=>nPant+`<path d="M36,30 L64,30 L66,76 L34,76Z" fill="${f}"/><path d="M36,31 L30,48 L35,50 L39,40Z M64,31 L70,48 L65,50 L61,40Z" fill="${f}"/><path d="M44,30 Q50,37 56,30" fill="none" stroke="${d}" stroke-width="1.6"/>`,
+ tshirt:(f,d)=>nPant+`<path d="M36,30 L64,30 L65,76 L35,76Z" fill="${f}"/><path d="M36,30 L25,44 L31,50 L39,40Z M64,30 L75,44 L69,50 L61,40Z" fill="${f}"/><path d="M45,30 Q50,35 55,30" fill="none" stroke="${d}" stroke-width="2"/>`,
+ shirt:(f,d)=>nPant+`<path d="M36,30 L64,30 L65,78 L35,78Z" fill="${f}"/><path d="M36,31 L28,68 L33,70 L39,42Z M64,31 L72,68 L67,70 L61,42Z" fill="${f}"/><path d="M44,29 L50,36 L46,38Z M56,29 L50,36 L54,38Z" fill="${d}"/><path d="M50,36 L50,78" stroke="${d}" stroke-width="1"/>${[44,52,60,68].map(y=>`<circle cx="52" cy="${y}" r="1" fill="${d}"/>`).join("")}`,
+ jeans:(f,d)=>nTop(false)+`<path d="M38,70 L62,70 L61,122 L51.5,122 L50,84 L48.5,122 L39,122Z" fill="${f}"/><path d="M38,74 L62,74" stroke="${d}" stroke-width="1.6"/><path d="M41,76 Q44,82 47,76 M53,76 Q56,82 59,76" fill="none" stroke="${d}" stroke-width="1"/><path d="M50,74 L50,84" stroke="${d}" stroke-width="1"/>`,
+ pant:(f,d)=>nTop(true)+`<path d="M38,72 L62,72 L61,122 L51.5,122 L50,86 L48.5,122 L39,122Z" fill="${f}"/><path d="M38,75 L62,75" stroke="${d}" stroke-width="1.8"/><path d="M44,80 L44,121 M56,80 L56,121" stroke="${d}" stroke-width=".8" opacity=".7"/>`,
+ leggings:(f,d)=>`<path d="M36,30 L64,30 L67,84 L33,84Z" fill="${NEU}"/><path d="M36,31 L30,48 L35,50 L39,40Z M64,31 L70,48 L65,50 L61,40Z" fill="${NEU}"/><path d="M39,78 L61,78 L60,122 L52,122 L50,92 L48,122 L40,122Z" fill="${f}"/>`,
+ palazzo:(f,d)=>`<path d="M36,30 L64,30 L65,72 L35,72Z" fill="${NEU}"/><path d="M36,31 L30,48 L35,50 L39,40Z M64,31 L70,48 L65,50 L61,40Z" fill="${NEU}"/><path d="M38,70 L62,70 L70,123 L51,123 L50,86 L49,123 L30,123Z" fill="${f}"/><path d="M38,73 L62,73" stroke="${d}" stroke-width="1.8"/><path d="M42,80 L36,122 M58,80 L64,122" stroke="${d}" stroke-width=".8" opacity=".6"/>`,
+ skirt:(f,d)=>`<path d="M36,30 L64,30 L64,64 L36,64Z" fill="${NEU}"/><path d="M36,31 L30,48 L35,50 L39,40Z M64,31 L70,48 L65,50 L61,40Z" fill="${NEU}"/><path d="M38,62 L62,62 L72,106 L28,106Z" fill="${f}"/><path d="M38,65 L62,65" stroke="${d}" stroke-width="1.8"/><path d="M44,68 L38,105 M56,68 L62,105" stroke="${d}" stroke-width=".8" opacity=".6"/>`,
+ vest:(f,d)=>nPant+nTop(true)+`<path d="M36,30 L47,30 L49,76 L34,76 L33,44Z M64,30 L53,30 L51,76 L66,76 L67,44Z" fill="${f}"/><path d="M47,30 L49,76 M53,30 L51,76" stroke="${d}" stroke-width="1.4"/><path d="M38,32 L46,46 M62,32 L54,46" stroke="${d}" stroke-width="1"/>`,
+ jacket:(f,d)=>nPant+`<path d="M35,30 L65,30 L67,80 L33,80Z" fill="${f}"/><path d="M35,31 L27,70 L33,72 L39,42Z M65,31 L73,70 L67,72 L61,42Z" fill="${f}"/><path d="M50,30 L50,80" stroke="${d}" stroke-width="1.6"/><path d="M42,28 L50,34 L58,28" fill="none" stroke="${d}" stroke-width="3"/><path d="M33,77 L67,77 M28,67 L33,68 M72,67 L67,68" stroke="${d}" stroke-width="2"/><rect x="38" y="58" width="7" height="1.4" fill="${d}"/><rect x="55" y="58" width="7" height="1.4" fill="${d}"/>`,
+ coat:(f,d)=>`<path d="M40,90 L60,90 L60,122 L52,122 L50,96 L48,122 L40,122Z" fill="${NEU2}"/><path d="M35,30 L65,30 L68,108 L32,108Z" fill="${f}"/><path d="M35,31 L27,70 L33,72 L39,42Z M65,31 L73,70 L67,72 L61,42Z" fill="${f}"/><path d="M44,30 L50,52 L56,30" fill="${NEU}"/><path d="M44,30 L41,42 L50,52 M56,30 L59,42 L50,52" fill="none" stroke="${d}" stroke-width="1.6"/><path d="M50,52 L50,108" stroke="${d}" stroke-width="1.2"/>${[60,72,84].map(y=>`<circle cx="53" cy="${y}" r="1.4" fill="${d}"/>`).join("")}`,
+ sweater:(f,d)=>nPant+`<path d="M35,30 L65,30 L66,78 L34,78Z" fill="${f}"/><path d="M35,31 L27,68 L33,70 L39,42Z M65,31 L73,68 L67,70 L61,42Z" fill="${f}"/><path d="M44,30 Q50,36 56,30" fill="none" stroke="${d}" stroke-width="2.6"/><path d="M34,74 L66,74 M28,65 L33,66 M72,65 L67,66" stroke="${d}" stroke-width="2.4"/>${[40,46,52,58,64].map(x=>`<path d="M${x},40 L${x},72" stroke="${d}" stroke-width=".6" opacity=".55"/>`).join("")}`,
+ shawl:(f,d)=>`<path d="M37,58 L63,58 L67,124 L33,124Z" fill="${NEU2}"/><path d="M36,30 L64,30 L65,74 L35,74Z" fill="${NEU}"/><path d="M28,32 Q50,20 72,32 L78,84 L50,70 L22,84Z" fill="${f}"/><path d="M22,84 L50,70 L78,84" fill="none" stroke="${d}" stroke-width="2"/>${[26,30,34,66,70,74].map(x=>`<path d="M${x},${x<50?82-(x-22)*.5:70+(x-50)*.5} l0,5" stroke="${d}" stroke-width="1"/>`).join("")}`,
+ dupatta:(f,d)=>`<path d="M37,58 L63,58 L67,124 L33,124Z" fill="${NEU2}"/><path d="M36,30 L64,30 L66,76 L34,76Z" fill="${NEU}"/><path d="M36,29 Q50,44 64,29 L68,31 L66,100 L59,100 L59,40 Q50,48 41,40 L41,100 L34,100 L32,31Z" fill="${f}"/><path d="M34,97 L41,97 M59,97 L66,97" stroke="${d}" stroke-width="2"/>`,
+ inner:(f,d)=>nPant+`<path d="M40,30 L44,30 Q50,40 56,30 L60,30 L63,74 L37,74Z" fill="${f}"/><path d="M37,71 L63,71" stroke="${d}" stroke-width="1.6"/>`,
+ nightwear:(f,d)=>`<path d="M36,30 L64,30 L70,122 L30,122Z" fill="${f}"/><path d="M36,31 L28,68 L33,70 L39,42Z M64,31 L72,68 L67,70 L61,42Z" fill="${f}"/><path d="M44,30 Q50,38 56,30" fill="none" stroke="${d}" stroke-width="1.6"/>${[[44,48],[56,62],[46,84],[58,100],[42,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff" opacity=".7"/>`).join("")}`,
+ teacher:(f,d)=>G.kurta(f,d)+`<path d="M36,29 Q50,44 64,29 L68,31 L66,96 L60,96 L60,40 Q50,48 40,40 L40,96 L34,96 L32,31Z" fill="${d}" opacity=".75"/><rect x="40.5" y="50" width="6" height="8" rx="1" fill="#fff"/><path d="M42,53 h3 M42,55 h3" stroke="#555" stroke-width=".6"/>`,
+ school:(f,d)=>`<path d="M36,30 L64,30 L65,66 L35,66Z" fill="#f6f6f6"/><path d="M36,31 L30,48 L35,50 L39,40Z M64,31 L70,48 L65,50 L61,40Z" fill="#f6f6f6"/><path d="M44,29 L50,35 L46,37Z M56,29 L50,35 L54,37Z" fill="#ddd"/><path d="M50,35 L47.5,40 L50,56 L52.5,40Z" fill="${f}"/><path d="M38,64 L62,64 L70,100 L30,100Z" fill="${f}"/><path d="M44,66 L38,99 M56,66 L62,99" stroke="${d}" stroke-width=".9" opacity=".7"/>`,
+ frock:(f,d)=>`<path d="M38,30 L62,30 L60,50 L80,100 L20,100 L40,50Z" fill="${f}"/><path d="M38,30 Q31,32 31,40 L38,42Z M62,30 Q69,32 69,40 L62,42Z" fill="${f}"/><path d="M40,50 L60,50" stroke="${d}" stroke-width="2.6"/><path d="M20,98 L80,98" stroke="${d}" stroke-width="2.2"/><path d="M44,54 L34,97 M56,54 L66,97" stroke="${d}" stroke-width=".9" opacity=".6"/>`,
+ kidset:(f,d)=>`<path d="M36,30 L64,30 L65,68 L35,68Z" fill="${f}"/><path d="M36,30 L26,44 L32,49 L39,40Z M64,30 L74,44 L68,49 L61,40Z" fill="${f}"/><path d="M45,30 Q50,35 55,30" fill="none" stroke="${d}" stroke-width="2"/><path d="M38,66 L62,66 L63,90 L51.5,90 L50,80 L48.5,90 L37,90Z" fill="${d}"/><circle cx="50" cy="48" r="5" fill="#fff" opacity=".8"/>`
+};
+const OBJ = {
+ shoes:(f,d)=>`<path d="M12,86 L14,64 Q24,62 30,70 Q44,82 66,84 Q76,86 76,94 L76,98 L12,98Z" fill="${f}"/><path d="M12,96 L76,96" stroke="${d}" stroke-width="4"/><path d="M28,72 L34,66 M33,76 L39,70 M38,79 L44,73" stroke="${d}" stroke-width="1.6"/><path d="M40,112 L42,96 Q50,94 54,100 Q64,108 80,110 Q88,112 88,118 L88,121 L40,121Z" fill="${f}" opacity=".85"/><path d="M40,119 L88,119" stroke="${d}" stroke-width="3.4"/>`,
+ socks:(f,d)=>`<path d="M30,24 L48,24 L48,74 Q48,86 60,90 L66,94 Q72,102 64,108 Q56,112 44,104 L30,94Z" fill="${f}"/><path d="M30,24 L48,24 L48,32 L30,32Z" fill="${d}"/><path d="M58,34 Q70,14 82,34 L84,44 L56,44Z" fill="${f}"/><path d="M54,44 L86,44" stroke="${d}" stroke-width="4"/><circle cx="70" cy="18" r="4" fill="${d}"/>`,
+ bag:(f,d)=>`<path d="M34,50 Q34,26 50,26 Q66,26 66,50" fill="none" stroke="${d}" stroke-width="4"/><path d="M22,50 L78,50 L84,106 L16,106Z" fill="${f}"/><path d="M22,50 L78,50 L76,66 L24,66Z" fill="${d}" opacity=".5"/><rect x="45" y="60" width="10" height="8" rx="2" fill="#e8c35a"/>`,
+ jewellery:(f,d)=>`<path d="M24,30 Q50,96 76,30" fill="none" stroke="#d6a93c" stroke-width="3.5"/>${[0,1,2,3,4,5,6].map(i=>{const t=i/6,x=24+52*t,y=30+66*4*t*(1-t)*.62;return `<circle cx="${x}" cy="${y}" r="3" fill="#e8c35a"/>`}).join("")}<path d="M50,72 L58,84 L50,100 L42,84Z" fill="${f}" stroke="#d6a93c" stroke-width="2"/><circle cx="34" cy="108" r="6" fill="none" stroke="#d6a93c" stroke-width="3"/><circle cx="66" cy="108" r="6" fill="none" stroke="#d6a93c" stroke-width="3"/>`,
+ cosmetic:(f,d)=>`<rect x="26" y="62" width="16" height="46" rx="3" fill="#2b2b2b"/><rect x="28" y="46" width="12" height="18" fill="#d6a93c"/><path d="M28,46 L28,32 L40,24 L40,46Z" fill="${f}"/><rect x="54" y="52" width="26" height="56" rx="6" fill="${f}" opacity=".85"/><rect x="60" y="38" width="14" height="14" rx="2" fill="#2b2b2b"/><rect x="58" y="70" width="18" height="16" rx="2" fill="#fff" opacity=".7"/>`
+};
+PF.art = (it) => {
+  const id = ++seq, cat = it.cat || "", fd = fillDef(it.cols, (it.cols||[]).length > 1, id);
+  let inner;
+  if (OBJ[cat]) inner = `<rect width="100" height="130" fill="#fbf4f6"/>` + OBJ[cat](fd.f, fd.d);
+  else {
+    const kid = it.for === "kids" || cat === "frock" || cat === "kidset" || cat === "school";
+    const woman = it.for === "women" || (it.for !== "men" && (WOMEN_CATS.includes(cat) || cat === "frock")) ;
+    const g = G[cat] || G.tshirt;
+    const fig = arms + legs + torso + neck + head(woman) + g(fd.f, fd.d);
+    inner = `<rect width="100" height="130" fill="#fbf4f6"/>` + (kid ? `<g transform="translate(10,22) scale(.8)">${fig}</g>` : fig);
+  }
+  return `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block" role="img" aria-label="${(PF.cat(cat).en||"")}"><defs>${fd.defs}</defs>${inner}</svg>`;
+};
+})();
+
 })();

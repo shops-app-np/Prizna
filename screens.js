@@ -18,11 +18,12 @@ function ask(title, body, yes="Yes · हो", no="No · होइन", strong=f
     r => { r.querySelector("#aY").onclick = () => { closeSheet(); res(true); }; r.querySelector("#aN").onclick = () => { closeSheet(); res(false); }; r.querySelector("[data-close]").onclick = () => { closeSheet(); res(false); }; }); }); }
 const sw = cs => `<span class="sw" style="background:${P.colBg(cs)}"></span>`;
 const thumb = (it, size=72) => it.photos && it.photos[0] ? `<img data-img="${it.photos[0]}" alt="" style="width:${size}px;height:${Math.round(size*1.2)}px;object-fit:cover;border-radius:10px;flex:none;background:var(--tint)">`
-  : `<div style="width:${size}px;height:${Math.round(size*1.2)}px;border-radius:10px;flex:none;background:${P.colBg(it.cols)};display:grid;place-items:end center;color:#fff;font-size:11px;text-shadow:0 1px 2px #000;padding-bottom:3px">${esc(P.colName(it.cols))}</div>`;
+  : `<div style="width:${size}px;height:${Math.round(size*1.3)}px;border-radius:10px;flex:none;overflow:hidden;border:1px solid var(--line)">${P.art(it)}</div>`;
 const stockTag = it => it.stock <= 0 ? `<span class="tag out">Sold out · सकियो</span>` : it.stock <= (it.low ?? S.opts.lowDefault) ? `<span class="tag low">${it.stock} left · बाँकी</span>` : `<span class="tag ok">${it.stock} in stock · स्टकमा</span>`;
 function waLink(phone, text){ const n = String(phone||"").replace(/\D/g,""); return `https://wa.me/${n ? (n.length === 10 ? "977"+n : n) : ""}?text=${encodeURIComponent(text)}`; }
 function download(name, text, type="application/json"){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 function bump(){ P.save(); renderBell(); }
+function clearSay(){ const b = document.querySelector("#say"); if (b) b.value = ""; const m = document.querySelector("#micmsg"); if (m) m.textContent = "✓ Saved. Speak the next one · सेभ भयो, अर्को बोल्नुहोस्"; }
 
 /* ================= login, approval, staff name, forgot password ================= */
 const devId = () => { let d = ls.get(DEV_KEY); if (!d) { d = "D-" + Math.random().toString(36).slice(2,8).toUpperCase(); ls.set(DEV_KEY, d); } return d; };
@@ -156,9 +157,9 @@ SCREENS.home = () => {
    <h2 style="margin:0">Speak to record · बोलेर दर्ता</h2>
    <div class="note">${own() ? "Sale or new stock, in one sentence. · बिक्री होस् वा नयाँ सामान, एक वाक्यमा।" : "Say what you sold. · के बेच्नुभयो भन्नुहोस्।"}</div>
    <button id="mic" aria-label="Speak · बोल्नुहोस्" style="width:124px;height:124px;border-radius:50%;border:0;background:var(--red);margin:14px auto 6px;display:grid;place-items:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--red) 18%,transparent),0 0 0 22px color-mix(in srgb,var(--red) 8%,transparent)"><svg viewBox="0 0 24 24" style="width:54px;height:54px;fill:none;stroke:#fff;stroke-width:2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-   <div class="note" id="micmsg">Tap the mic and speak · माइक थिचेर बोल्नुहोस्</div>
+   <div class="note" id="micmsg">Tap the mic and speak, or type below · माइक थिचेर बोल्नुहोस्, वा तल लेख्नुहोस्</div>
    <textarea id="say" style="margin-top:8px" placeholder="रातो भेस्ट लार्ज १० वटा २००० मा, मिडियम ५ वटा १५०० मा ल्याएँ, २८०० मा बेच्ने"></textarea>
-   <button class="btn full" id="go" style="margin-top:8px">Understand · बुझ्नुहोस्</button>
+   <button class="btn full" id="go" style="margin-top:8px">Next → · अगाडि बढ्नुहोस् →</button>
    <details style="text-align:left;margin-top:8px"><summary class="note">Examples · उदाहरण</summary>${["रातो भेस्ट L २२०० मा बेचें","sold 2 black t-shirt L 800 each","नयाँ रातो भेस्ट लार्ज १० वटा २००० मा, मिडियम ५ वटा १५०० मा, स्मल ५ वटा १००० मा ल्याएँ","नयाँ २० थान टिचरको ड्रेस निलो M १२०० मा ल्याएँ १८०० मा बेच्ने"].map(x => `<button class="btn soft sm" data-ex style="margin:3px 0;text-align:left;width:100%">${x}</button>`).join("")}</details>
   </div>
   <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -241,7 +242,7 @@ function stockForms(rows, raw, photo, credit0){ let R = rows.map((r,i) => ({...r
         const rm = e.target.closest("[data-rm]"); if (rm) { read(); R.splice(+rm.closest("[data-row]").dataset.row, 1); draw(); } });
       root.querySelectorAll("[data-photo]").forEach(inp => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; const d = await P.shrink(f); const i = +inp.closest("[data-row]").dataset.row; read(); R[i].photo = await P.putImg(d); inp.closest("[data-row]").querySelector("[data-pv]").textContent = "1 photo · फोटो ✓"; });
       $("#addRow").onclick = () => { read(); const last = R[R.length-1] || {}; R.push({cat:last.cat, for:last.for, cols:[...(last.cols||[])], size:"", qty:0, cost:last.cost, price:last.price, sup:last.sup}); draw(); };
-      $("#saveAll").onclick = () => { read(); const credit = $("#onCredit").checked; const saved = R.map(r => saveStockRow(r, credit)); closeSheet(); P.save();
+      $("#saveAll").onclick = () => { read(); const credit = $("#onCredit").checked; const saved = R.map(r => saveStockRow(r, credit)); closeSheet(); P.save(); clearSay();
         sheet(`<h2>✓ Saved · सेभ भयो</h2><div class="list">${saved.map(it => `<div class="li">${thumb(it,44)}<span class="grow"><b>${esc(P.itemName(it))}</b><br><span class="note">${esc(P.colName(it.cols))} · ${esc(it.size||"—")} · stock ${it.stock} · ${it.code}</span></span>${P.missing(it).length ? `<span class="tag low">fill later · पछि भर्ने</span>` : ""}</div>`).join("")}</div>
         <button class="btn soft full" id="again">+ Same item, another colour or size · उही सामान, अर्को रङ वा साइज</button>`, r2 => r2.querySelector("#again").onclick = () => { const it = saved[saved.length-1]; stockForms([{cat:it.cat, for:it.for, cols:[], size:"", qty:0, cost:it.cost, price:it.price, en:it.en, ne:it.ne, sup:it.sup}], ""); });
         if (cur[0] !== "home") render(); };
@@ -291,7 +292,7 @@ function openSell(id, qty=1, price=null){ const it = P.item(id); if (!it) return
       if (pay === "credit") { cust.balance += q*p; S.credit.push({id:P.uid("cr"), t:Date.now(), cust:cust.id, amt:q*p, kind:"sale", sale:sale.id}); }
       if (flagged) P.alert("price", `${P.whoName()} sold ${it.code} ${it.en} at ${rs(p)} (set ${rs(exp)}) · ${P.whoName()} ले ${it.ne} ${rs(p)} मा बेचे (तोकिएको ${rs(exp)})`, {sale:sale.id});
       if (it.stock <= (it.low ?? S.opts.lowDefault)) P.alert("low", `${it.code} ${it.en}: ${it.stock} left · ${it.ne} ${it.stock} मात्र बाँकी`);
-      P.log("Sale · बिक्री", `${it.code} ×${q} @${p} ${pay}`); bump(); closeSheet(); afterSale(sale, cust); }; }); }
+      P.log("Sale · बिक्री", `${it.code} ×${q} @${p} ${pay}`); bump(); closeSheet(); clearSay(); afterSale(sale, cust); }; }); }
 function afterSale(sale, cust){ const it = P.item(sale.id ? sale.item : sale.item); const qrOn = ["esewa","fonepay","khalti","bank"].includes(sale.pay);
   const bill = billText(sale);
   sheet(`<h2>✓ Sale saved · बिक्री दर्ता भयो</h2><p>${esc(P.itemName(it))} ×${sale.qty} = <b>${rs(sale.qty*sale.price)}</b> · ${P.payL(sale.pay).en} · ${P.payL(sale.pay).ne}</p>
