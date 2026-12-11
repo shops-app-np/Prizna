@@ -1,6 +1,6 @@
 /* Prizna Fancy app: built-in lists. Everything here can be changed inside the app (Settings). */
 window.PF_DATA = {
-VERSION: "4.7",
+VERSION: "4.8",
 SHOP: {en:"Prizna Fancy", ne:"प्रिज्ना फेन्सी", tagline:"Ladies, Gents & Kids Collection · लेडिज, जेन्स तथा किड्स कलेक्सन", address:"Tilottama, Rupandehi · तिलोत्तमा, रुपन्देही", pan:"", phone:"9867100233"},
 PHONES: ["9867100233","9847158871","9857088320"],
 /* [key, English, Nepali, extra words the app should recognise when spoken] */

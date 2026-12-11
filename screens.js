@@ -124,6 +124,8 @@ document.addEventListener("click", e => { if (e.target.closest("[data-back]")) b
 .qrfull{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .qrfull img{width:min(94vw,80vh);height:auto;max-height:78vh;object-fit:contain}
 .qrfull b{font-size:24px;color:#222}.qrfull .x2{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#f3e3e7;font-size:22px}
+main#view{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}
+.sheet #sheetIn{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .addbox{border:2px dashed var(--red)!important;color:var(--red)!important;background:transparent!important}`; document.head.appendChild(st); })();
 const BELL = {sound:"🔔", vibrate:"📳", silent:"🔕"};
 function renderBell(){ const n = S && own() ? S.alerts.filter(a => !a.seen).length : 0; const b = $("#bellN"), bl = $("#bell"); if (!b) return; b.hidden = !n; b.textContent = n; bl.hidden = !own();
