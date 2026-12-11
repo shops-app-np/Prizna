@@ -74,7 +74,7 @@ PF.defaultState = () => ({
   ver: D.VERSION, created: Date.now(),
   shop: {...D.SHOP},
   login: {owner:{u:"priznafancy", p:"admin"}, staff:{u:"staff", p:"staff123"}},
-  phones: [...D.PHONES], email: "", devices: [], staffNames: [],
+  ownerName: "Rita Thapa · रिता थापा", phones: [...D.PHONES], email: "", devices: [], staffNames: [],
   cats: D.CATS.map(c => ({k:c[0], en:c[1], ne:c[2], words:c[3]})),
   cols: D.COLS.map(c => ({k:c[0], en:c[1], ne:c[2], hex:c[3], words:c[4]})),
   socials: D.SOCIAL.map(s => ({name:s[0], url:s[1]})),
@@ -98,7 +98,8 @@ PF.alert = (kind, msg, data) => { PF.S.alerts.unshift({id:PF.uid("al"), t:Date.n
 
 /* ---------- who is using ---------- */
 PF.role = ""; PF.staffName = "";
-PF.whoName = () => PF.role === "owner" ? "Didi · दिदी" : (PF.staffName || "Staff · स्टाफ");
+PF.ownerName = () => (PF.S && PF.S.ownerName) || "Rita Thapa · रिता थापा";
+PF.whoName = () => PF.role === "owner" ? PF.ownerName() : (PF.staffName || "Staff · स्टाफ");
 PF.isOwner = () => PF.role === "owner";
 
 /* ---------- lookups ---------- */
@@ -120,15 +121,17 @@ const has = (t, words) => words.split(/\s+/).filter(Boolean).some(w => t.include
 function norm(s){ let t = " " + String(s).toLowerCase().replace(/[०-९]/g, d => NEP.indexOf(d)).replace(/[।]/g, ",") + " ";
   t = t.replace(/(\d+)\s*(?:हजार|hajar|thousand)\s*(?:(\d+)\s*(?:सय|saya|sau|hundred))?/g, (m,a,b) => " " + (+a*1000 + (b ? +b*100 : 0)) + " ");
   t = t.replace(/(\d+)\s*(?:सय|saya|sau|hundred)/g, (m,a) => " " + (+a*100) + " "); return t; }
-const SIZE_RE = /(?:^|[\s,])(xxxl|xxl|xl|xs|s|m|l|free size|free|फ्रि|मिडियम|medium|लार्ज|large|स्मल|small|एक्स ?एल|डबल एक्स ?एल|\d{1,2}-\d{1,2}(?:\s*(?:yrs|years|year|वर्ष|बर्ष|barsa))?|(?:size|साइज)\s*\d{2})(?=[\s,]|साइज|size|को|$)/gi;
+const SIZE_RE = /(?:^|[\s,])(xxxl|xxl|xl|xs|s|m|l|free size|free|फ्रि|मिडियम|medium|लार्ज|large|स्मल|small|एक्स ?एल|डबल एक्स ?एल|\d{1,2}-\d{1,2}(?:\s*(?:yrs|years|year|वर्ष|बर्ष|barsa))?|(?:size|साइज)\s*\d{2}|\d{2}\s*(?:साइज|size))(?=[\s,]|साइज|size|को|$)/gi;
 function sizeOf(tok){ tok = tok.trim().toLowerCase();
   if (/मिडियम|medium/.test(tok)) return "M"; if (/लार्ज|large/.test(tok)) return "L"; if (/स्मल|small/.test(tok)) return "S";
   if (/डबल एक्स ?एल/.test(tok)) return "XXL"; if (/एक्स ?एल/.test(tok)) return "XL"; if (/free|फ्रि/.test(tok)) return "Free";
-  const yr = tok.match(/(\d{1,2}-\d{1,2})/); if (yr) return yr[1] + " yrs"; const sz = tok.match(/(?:size|साइज)\s*(\d{2})/); if (sz) return sz[1];
+  const yr = tok.match(/(\d{1,2}-\d{1,2})/); if (yr) return yr[1] + " yrs"; const sz = tok.match(/(?:size|साइज)\s*(\d{2})/) || tok.match(/(\d{2})\s*(?:साइज|size)/); if (sz) return sz[1];
   return tok.toUpperCase(); }
 function partOf(t){ const o = {};
   o.cat = (PF.S.cats.find(c => has(t, c.words + " " + c.en.toLowerCase() + " " + c.ne)) || {}).k || "";
-  o.cols = PF.S.cols.filter(c => has(t, c.words + " " + c.ne)).map(c => c.k);
+  let cm0 = PF.S.cols.filter(c => (c.ne.includes(" ") ? t.includes(c.ne.toLowerCase()) : false) || has(t, (c.words||"").split(" ").filter(w => !c.ne.includes(" ") || !c.ne.split(" ").includes(w)).join(" ") + (c.ne.includes(" ") ? "" : " " + c.ne)));
+  cm0 = cm0.filter(c => !cm0.some(o2 => o2 !== c && o2.ne.includes(" ") && o2.ne.includes(c.ne) && t.includes(o2.ne.toLowerCase()) && !t.replace(o2.ne.toLowerCase(), " ").includes(c.ne.toLowerCase())));
+  o.cols = cm0.map(c => c.k);
   o.mixed = has(t, D.MIXW);
   o.for = has(t, D.FOR[2][3]) ? "kids" : has(t, D.FOR[1][3]) ? "men" : has(t, D.FOR[0][3]) ? "women" : "";
   const sz = [...t.matchAll(SIZE_RE)].map(m => sizeOf(m[1])); o.size = sz[0] || "";
@@ -149,15 +152,17 @@ PF.parse = (raw) => {
   // if one piece holds several sizes, split it at each size
   if (parts.length === 1) { const ms = [...t.matchAll(SIZE_RE)]; if (ms.length > 1) { const cuts = ms.map(m => m.index); parts = cuts.map((c,i) => partOf(" " + t.slice(c, cuts[i+1] ?? t.length) + " ")); } }
   // drop context-only pieces, then inherit missing values from the whole sentence
+  let sharedPrice = 0;
+  if (parts.length > 1) parts = parts.filter(p => { if (p.price && !p.size && !p.qty && !p.cost) { sharedPrice = p.price; return false; } return true; });
   let rows = parts.filter(p => p.size || p.qty || p.cost || p.price || p.loose.length || (p.cols.length && parts.length > 1 && (p.qty||p.size)));
   if (!rows.length) rows = [whole];
   rows = rows.map(p => {
-    const r = {cat: p.cat || whole.cat, cols: p.cols.length ? p.cols : whole.cols, mixed: p.mixed || whole.mixed, for: p.for || whole.for, size: p.size, qty: p.qty, cost: p.cost, price: p.price};
+    const r = {cat: p.cat || whole.cat, cols: (whole.mixed && whole.cols.length > p.cols.length) ? whole.cols : (p.cols.length ? p.cols : whole.cols), mixed: p.mixed || whole.mixed, for: p.for || whole.for, size: p.size, qty: p.qty, cost: p.cost, price: p.price};
     if (kind === "stock") { if (!r.cost && p.loose.length) r.cost = p.loose[0]; if (!r.price && p.loose.length > 1) r.price = p.loose[1]; }
     if (kind === "sale" && !r.price && p.loose.length) r.price = Math.max(...p.loose);
     return r; });
   // shared selling price written once for all sizes
-  if (kind === "stock" && whole.price && rows.every(r => !r.price)) rows.forEach(r => r.price = whole.price);
+  if (kind === "stock" && (sharedPrice || whole.price)) rows.forEach(r => { if (!r.price) r.price = sharedPrice || whole.price; });
   // a name the app does not know yet
   let unknown = "";
   if (!whole.cat) { let w = t;
