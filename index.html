@@ -1,39 +1,61 @@
 <!DOCTYPE html>
-<html lang="ne">
+<html lang="ne" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
 <title>Prizna Fancy app</title>
-<meta name="claude:search" content="A bilingual English and Nepali shop app for a small clothing boutique, built for phones and installable. Owner and staff log in with separate roles, new phones need owner approval, stock and sales are recorded by voice or many photos, and an analysis page ranks best sellers, most profitable items, women, men and kids sales, colours, sizes and winter versus summer patterns. Like an inventory and point of sale app with business insights.">
+<meta name="claude:search" content="A bilingual English and Nepali shop management app for a clothing boutique, installable on phones. It records stock, purchases and sales by voice or photo with Nepali dates, handles owner and staff roles, price alerts, credit, expenses, returns, online orders, payment QR codes, documents, legal reminders and business analysis.">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: the shop's own app, warm, quick, one-thumb
-   IDEA the cloth-bound stock register of a Nepali boutique, turned into a talking app with a ledger of insights
-   PICTURE the big microphone on Home; ranked bars on the Analysis page
-   COLOUR the shop sign: balloon red dominant, white, banner pink accent, green for profit
+/* VOICE everyday: the shop's own app, warm, quick, one thumb
+   IDEA the cloth-bound stock register of a Nepali boutique, turned into a talking app
+   PICTURE the big microphone on Home; boxes for categories, years and months
+   COLOUR shop sign: balloon red, white, banner pink; green for profit
    TYPE Baloo 2 display + Mukta text (Devanagari and Latin)
-   LAYOUT phone-first single column with a bottom tab bar; wider screens centre a 780px column */
-:root{color-scheme:light dark;--bg:light-dark(#fff6f8,#1a0d10);--card:light-dark(#fff,#26161c);--ink:light-dark(#1d1216,#f6e9ec);--soft:light-dark(#6f5a61,#c7aeb5);--berry:light-dark(#c8102e,#ff6b7d);--band:light-dark(#c8102e,#6b0a17);--pink:#f7bfd0;--green:light-dark(#1d7a3a,#5fd98a);--line:light-dark(#ecd3da,#3d2530);--tint:light-dark(#fde3ea,#35191f)}
+   LAYOUT phone-first single column, bottom bar of five; wide screens centre a 820px column */
+:root{color-scheme:light dark;--bg:light-dark(#fff6f8,#1a0d10);--card:light-dark(#fff,#26161c);--ink:light-dark(#1d1216,#f6e9ec);--soft:light-dark(#6f5a61,#c7aeb5);--red:light-dark(#c8102e,#ff6b7d);--band:light-dark(#c8102e,#6b0a17);--pink:#f7bfd0;--green:light-dark(#1d7a3a,#5fd98a);--warn:light-dark(#9a5b00,#ffc266);--line:light-dark(#ecd3da,#3d2530);--tint:light-dark(#fde3ea,#35191f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.08;margin:0}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+body.big{font-size:18.5px}
+h1,h2,h3{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.1;margin:0}
+h2{font-size:25px;margin:2px 0 10px}h3{font-size:19px;margin:14px 0 6px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:80px}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.col{max-width:780px;margin:0 auto;padding:0 16px}
-.note{font-size:13px;color:var(--soft)}
+a{color:var(--red)}
+.col{max-width:820px;margin:0 auto;padding:0 14px}
+.note{font-size:13.5px;color:var(--soft)}
 .n{font-variant-numeric:tabular-nums;white-space:nowrap}
-.big{border:0;background:var(--berry);color:#fff;border-radius:12px;padding:12px 18px;min-height:50px;font-weight:700}
-.ghost{border:1px solid var(--berry);background:none;color:var(--berry);border-radius:12px;padding:10px 16px;min-height:46px}
-.prof{color:var(--green);font-weight:700}
-.owner-only{}
-body.staff .owner-only{display:none!important}
+.prof{color:var(--green);font-weight:700}.neg{color:#c62828;font-weight:700}
+.btn{border:0;background:var(--red);color:#fff;border-radius:12px;padding:10px 16px;min-height:46px;font-weight:700}
+.btn.ghost{background:none;border:1.5px solid var(--red);color:var(--red)}
+.btn.soft{background:var(--tint);color:var(--ink);font-weight:600}
+.btn.green{background:#1d7a3a}.btn.full{width:100%}.btn.sm{min-height:38px;padding:6px 12px;font-size:14.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:2px;font-weight:600;line-height:1.25}
+.box small{font-weight:400;color:var(--soft);font-size:13px}
+.box[aria-pressed=true]{border-color:var(--red);background:var(--tint)}
+.box .sw{width:34px;height:34px;border-radius:50%;margin:0 auto 4px;border:1px solid rgba(0,0,0,.15)}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;background:var(--tint);white-space:nowrap}
+.tag.low{background:#fde3c2;color:#8a4b00}.tag.out{background:#f6d0d0;color:#9b1c1c}.tag.ok{background:#d9f2df;color:#1d5a2c}
+.blink{animation:blink 1s infinite;border-color:#e0a100!important;background:#fff4d6!important;color:#1d1216}
+@keyframes blink{50%{box-shadow:0 0 0 4px rgba(242,165,22,.45)}}
+.list .li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .li:last-child{border-bottom:0}
+.list .li .grow{flex:1}
+.empty{padding:26px 10px;text-align:center;color:var(--soft)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -46,530 +68,67 @@ body.staff .owner-only{display:none!important}
 .logo{background:#fdf5f0;border-radius:18px;padding:6px;box-shadow:0 8px 0 rgba(0,0,0,.12)}
 .logo img{width:100%;display:block;border-radius:14px}
 .gbox p{color:#fde3ea;margin:10px 0 14px}
-.gbox form{display:flex;flex-direction:column;gap:10px;text-align:left}
-.gbox label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:4px}
-.gbox input{border:0;border-radius:12px;padding:12px;background:#fff;color:#1d1216}
-.gbox .big{background:#fff;color:#c8102e}
-.err{color:#ffe0e0;min-height:22px;font-size:14px;font-weight:600}
-.hint{margin-top:14px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px;font-size:14px;color:#fde3ea;text-align:left}
-.req{background:#fff;color:#1d1216;border-radius:16px;padding:14px;text-align:left;margin-top:12px}
-.req .code{font-family:"Baloo 2";font-size:30px;color:#c8102e;letter-spacing:.06em}
+.gbox label{display:block;text-align:left;font-weight:600;font-size:14.5px;margin-top:10px}
+.gbox input{border:0;background:#fff;color:#1d1216;margin-top:4px}
+.gbox .btn{background:#fff;color:#c8102e;width:100%;margin-top:14px}
+.gbox .btn.ghost{background:none;color:#fff;border-color:#fff}
+.err{color:#ffe0e0;min-height:22px;font-size:14.5px;font-weight:600;margin-top:6px}
+.panel{background:#fff;color:#1d1216;border-radius:16px;padding:14px;text-align:left;margin-top:12px}
+.panel .btn{background:#c8102e;color:#fff}
+.code{font-family:"Baloo 2";font-size:30px;color:#c8102e;letter-spacing:.06em}
 .contact{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #f0dde3}
 .contact b{flex:1 1 9em}
 .contact a{border:1px solid #c8102e;color:#c8102e;border-radius:999px;padding:5px 12px;text-decoration:none;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
-.req input{border:1px solid #e3c9d1;border-radius:10px;padding:10px;width:100%;font-size:20px;letter-spacing:.2em;text-align:center}
+.panel input{border:1px solid #e3c9d1;background:#fff;color:#1d1216}
 </style>
-<section class="gate" id="login">
-<div class="gbox">
-<div class="logo"><img src="logo.jpg" alt="Prizna Fancy logo"></div>
-<p>प्रिजना फेन्सी · Stock, sales and profit · स्टक, बिक्री र नाफा</p>
-<form id="lf">
-<label>Username · प्रयोगकर्ता नाम<input id="lu" autocomplete="username" autocapitalize="none" required></label>
-<label>Password · पासवर्ड<input id="lp" type="password" autocomplete="current-password" required></label>
-<div class="err" id="lerr"></div>
-<button class="big">Log in · लगइन</button>
-</form>
-<div class="hint">Test logins · परीक्षणका लागि:<br>Owner · दिदी: <b>prizna</b> / <b>fancy123</b><br>Staff · स्टाफ: <b>staff</b> / <b>staff123</b><br>Change them in Settings · सेटिङमा फेर्न मिल्छ।</div>
-<button class="ghost" id="install" hidden style="margin-top:12px;color:#fff;border-color:#fff;width:100%">⬇ Install app · एप इन्स्टल गर्नुहोस्</button>
-</div>
-</section>
-
-<section class="gate" id="approve" hidden>
-<div class="gbox">
-<div class="logo" style="width:180px;margin:0 auto"><img src="logo.jpg" alt=""></div>
-<h1 style="font-size:28px;margin-top:14px">New phone · नयाँ मोबाइल</h1>
-<p>This phone needs the owner's permission once. Send the code below to the owner, then type the PIN she gives you.<br>यो मोबाइललाई एकपटक दिदीको अनुमति चाहिन्छ। तलको कोड दिदीलाई पठाउनुहोस्, अनि दिदीले दिएको PIN हाल्नुहोस्।</p>
-<div class="req">
-<div class="note">Device code · मोबाइल कोड</div>
-<div class="code" id="dcode"></div>
-<div class="note" style="margin:6px 0">Ask by · अनुमति माग्ने:</div>
-<div id="contacts"></div>
-<label style="display:block;margin-top:10px;font-weight:600">Approval PIN · अनुमति PIN<input id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-<div class="err" id="perr" style="color:#b00020"></div>
-<div style="display:flex;gap:8px"><button class="big" id="pinok" style="flex:1">Open · खोल्नुहोस्</button><button class="ghost" id="pinback">Back · फर्कनुहोस्</button></div>
-</div>
-</div>
+<section class="gate" id="gate">
+<div class="gbox" id="gbox"></div>
 </section>
 
 <div id="app" hidden>
 <style>
-.top{background:var(--band);color:#fff;padding:10px 0 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.top{background:var(--band);color:#fff;padding:10px 0 10px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:8}
 .brand{display:flex;align-items:center;gap:10px}
-.brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fdf5f0;flex:none}
-.brand h1{font-size:22px}
+.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fdf5f0;flex:none}
+.brand h1{font-size:21px}
 .brand small{display:block;font-family:Mukta;font-size:12px;letter-spacing:.08em;color:#fde3ea}
 .brand .who{margin-left:auto;font-size:12.5px;color:#fde3ea;text-align:right;line-height:1.25}
-.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.t{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 12px}
-.t b{display:block;font-family:"Baloo 2";font-size:clamp(18px,5vw,23px);white-space:nowrap}
-.t.g b{color:#b9ffd0}
-.t span{font-size:12.5px;color:#fde3ea}
-@media(min-width:640px){.tot{grid-template-columns:repeat(4,minmax(0,1fr))}}
-main{padding:16px 0 100px}
-.pane{display:none}.pane.on{display:block}
+.bell{position:relative;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:42px;height:42px;font-size:20px;flex:none}
+.bell b{position:absolute;top:-2px;right:-2px;background:#ffd54f;color:#3a2000;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+#upd{background:#ffd54f;color:#3a2000;text-align:center;padding:8px;font-weight:700}
+main{padding:14px 0 110px}
 nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 nav.bar .col{display:flex;padding:0 2px}
-nav.bar button{flex:1 1 0;border:0;background:none;padding:6px 1px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--soft);line-height:1.15}
+nav.bar button{flex:1 1 0;border:0;background:none;padding:6px 1px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;color:var(--soft);line-height:1.15}
 nav.bar svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2}
-nav.bar button[aria-selected=true]{color:var(--berry);font-weight:700}
+nav.bar button[aria-selected=true]{color:var(--red);font-weight:700}
+.back{border:0;background:none;color:var(--red);font-weight:700;padding:4px 0;margin-bottom:6px;min-height:40px}
 </style>
-<header class="top"><div class="col">
-<div class="brand"><img src="icon-192.png" alt=""><h1>प्रिजना फेन्सी<small>PRIZNA FANCY</small></h1><div class="who" id="who"></div></div>
-<div class="tot" id="tot"></div>
-</div></header>
-
-<main class="col">
-<style>
-.speak{text-align:center;padding:6px 0 4px}
-.speak h2{font-size:27px}
-.mic{width:128px;height:128px;border-radius:50%;border:0;background:var(--berry);color:#fff;margin:16px auto 8px;display:grid;place-items:center;box-shadow:0 0 0 10px color-mix(in srgb,var(--berry) 18%,transparent),0 0 0 22px color-mix(in srgb,var(--berry) 8%,transparent)}
-.mic svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:2}
-.mic.rec{background:#7a0a1c;animation:pulse 1s infinite}
-@keyframes pulse{50%{transform:scale(1.06)}}
-.say{width:100%;min-height:80px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-size:17px;margin-top:8px}
-.ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;justify-content:center}
-.ex button{border:1px dashed var(--berry);background:none;color:var(--berry);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px}
-.res{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left}
-.res h3{font-size:20px;margin-bottom:6px}
-.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fields label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:3px}
-.fields input,.fields select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px;font-weight:400}
-.fields .full{grid-column:1/-1}
-.calc{background:var(--tint);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:8px}
-.cols{display:flex;flex-wrap:wrap;gap:6px}
-.cols button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px 4px 6px;min-height:38px;display:flex;align-items:center;gap:6px;font-size:14px}
-.cols button[aria-pressed=true]{border-color:var(--berry);background:var(--tint);font-weight:700}
-.dot{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);flex:none}
-.pick{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.pick button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;min-height:44px}
-</style>
-<section class="pane on" id="p-home">
-<div class="speak">
-<h2>Speak to record · बोलेर दर्ता</h2>
-<p class="note" id="hometip">Selling or new stock, say it in one sentence. · बेचेको होस् वा नयाँ सामान, एक वाक्यमा भन्नुहोस्।</p>
-<button class="mic" id="mic" aria-label="Start speaking"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-<div class="note" id="micmsg">Tap the mic and speak · माइक थिचेर बोल्नुहोस्</div>
-<textarea class="say" id="say" placeholder="रातो भेस्ट L साइज २२०० मा बेचें"></textarea>
-<div class="ex" id="ex"></div>
-<button class="big" id="go" style="width:100%">Understand · बुझ्नुहोस्</button>
-</div>
-<div class="res" id="res" hidden></div>
-</section>
-
-<style>
-.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.fl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.fl button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:40px;display:flex;align-items:center;gap:6px}
-.fl button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
-.srch{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;margin-bottom:10px}
-.ph,.sw{width:72px;height:88px;border-radius:10px;object-fit:cover;display:block}
-.sw{display:grid;place-items:end center;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);padding-bottom:4px;border:1px solid var(--line)}
-.card h3{font-size:17px}
-.card .ne{color:var(--soft);font-size:14px}
-.meta{font-size:13.5px;margin-top:2px}
-.nums{display:grid;grid-template-columns:auto auto;gap:0 8px;font-size:13px;margin-top:3px;color:var(--soft);justify-content:start}
-.nums b{color:var(--ink);font-weight:600}
-.pr{text-align:right}
-.pr .p{font-family:"Baloo 2";font-size:19px;color:var(--green);white-space:nowrap}
-.pr .pp{font-family:"Baloo 2";font-size:21px;color:var(--berry);white-space:nowrap}
-.pr .pl{font-size:11.5px;color:var(--soft);line-height:1.2}
-.stk{display:inline-block;margin-top:5px;padding:1px 8px;border-radius:999px;font-size:12.5px;background:var(--tint);white-space:nowrap}
-.stk.low{background:#fde3c2;color:#8a4b00}.stk.out{background:#f6d0d0;color:#9b1c1c}
-.sellb{margin-top:8px;border:0;background:var(--berry);color:#fff;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:700}
-.sellb:disabled{opacity:.4}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14.5px;margin-bottom:12px}
-.empty{padding:30px;text-align:center;color:var(--soft)}
-</style>
-<section class="pane" id="p-list">
-<div class="filters">
-<input class="srch" id="q" placeholder="Search · खोज्नुहोस् (भेस्ट, रातो, XL)">
-<div class="fl" id="f-cat"></div><div class="fl" id="f-col"></div><div class="fl" id="f-for"></div><div class="fl" id="f-size"></div>
-</div>
-<div class="sum" id="fsum"></div>
-<div id="list"></div>
-</section>
-
-<style>
-.drop{border:2px dashed var(--berry);border-radius:16px;padding:20px;text-align:center;background:var(--card)}
-.drop input{display:block;margin:10px auto 0;max-width:100%}
-.queue{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
-.queue button{flex:none;border:2px solid transparent;border-radius:12px;padding:0;background:none;position:relative}
-.queue button[aria-current=true]{border-color:var(--berry)}
-.queue img{width:64px;height:78px;object-fit:cover;border-radius:10px;display:block}
-.queue .ok{position:absolute;right:3px;top:3px;background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:20px}
-.draft{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-.draft>img{width:110px;height:136px;object-fit:cover;border-radius:12px}
-.minimic{border:0;background:var(--berry);color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
-@media(max-width:480px){.draft{grid-template-columns:minmax(0,1fr)}.draft>img{width:100%;height:220px}}
-</style>
-<section class="pane owner-only" id="p-add">
-<h2 style="font-size:26px;margin-bottom:8px">New stock by photo · फोटोबाट नयाँ सामान</h2>
-<div class="drop">
-<b>1. Choose many photos at once · एकैचोटि धेरै फोटो छान्नुहोस्</b>
-<input type="file" id="photos" accept="image/*" multiple>
-<div class="note">No limit on photos · फोटोको सीमा छैन<br>2. For each photo, tap the mic and say what it is · हरेक फोटोमा बोल्नुहोस्<br>e.g. "रातो भेस्ट L, ५ वटा, १४०० मा ल्याएको, २२०० मा बेच्ने, न्युरोडबाट"</div>
-</div>
-<div class="queue" id="queue"></div>
-<div id="draft"></div>
-<div id="again"></div>
-</section>
-
-<style>
-.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{font-size:12.5px;color:var(--soft);font-weight:600;background:var(--tint)}
-td.r,th.r{text-align:right}
-tfoot td{font-weight:700;border-bottom:0}
-</style>
-<section class="pane" id="p-log">
-<h2 style="font-size:26px;margin-bottom:8px">Sales · बिक्री</h2>
-<div class="tbl"><table><thead><tr><th>Date · मिति</th><th>Item · सामान</th><th class="r">Qty</th><th class="r">Sold · बिक्री</th><th class="r owner-only">Profit · नाफा</th><th>By · कसले</th></tr></thead><tbody id="logb"></tbody><tfoot id="logf"></tfoot></table></div>
-<p class="note" id="lognote"></p>
-</section>
-
-<style>
-.an h3{font-size:20px;margin:18px 0 8px}
-.seg{display:flex;gap:6px;overflow-x:auto;margin:8px 0 12px}
-.seg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px}
-.seg button[aria-pressed=true]{background:var(--berry);color:#fff;border-color:var(--berry)}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
-.kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.kp b{display:block;font-family:"Baloo 2";font-size:clamp(20px,5vw,26px);white-space:nowrap}
-.kp span{font-size:12.5px;color:var(--soft)}
-.ins{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--berry);border-radius:14px;padding:12px 14px}
-.ins ol{margin:0;padding-left:22px}.ins li{margin:4px 0}
-.rank{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.rk{display:grid;grid-template-columns:1.6em minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0}
-.rk .no{font-family:"Baloo 2";color:var(--berry);font-size:18px}
-.rk .lab{font-size:14px;line-height:1.2}
-.rk .tr{height:14px;background:var(--tint);border-radius:7px;overflow:hidden}
-.rk .fi{height:100%;background:var(--berry);border-radius:7px}
-.rk .fi.g{background:var(--green)}
-.rk .v{font-size:13.5px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:170px;padding-top:18px}
-.months div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
-.months i{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--berry);min-height:2px}
-.months i.w{background:#4a76c9}
-.months span{font-size:10.5px;color:var(--soft);margin-top:3px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
-.season{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.season h4{margin:0 0 6px;font-size:16px}
-@media(max-width:420px){.rk{grid-template-columns:1.4em minmax(0,7em) minmax(0,1fr) auto}}
-</style>
-<section class="pane an owner-only" id="p-an">
-<h2 style="font-size:26px">Business analysis · व्यापार विश्लेषण</h2>
-<div class="seg" id="per"></div>
-<div class="kp" id="akp"></div>
-<h3>What the data says · डाटाले के भन्छ</h3>
-<div class="ins"><ol id="ains"></ol></div>
-<h3>Best sellers (pieces) · सबैभन्दा धेरै बिकेको</h3><div class="rank" id="r-qty"></div>
-<h3>Most profit · सबैभन्दा धेरै नाफा</h3><div class="rank" id="r-prof"></div>
-<h3>By category · किसिमअनुसार</h3><div class="rank" id="r-cat"></div>
-<h3>Women, men, kids · महिला, पुरुष, बच्चा</h3><div class="rank" id="r-for"></div>
-<h3>Sales by month · महिनाअनुसार बिक्री</h3><div class="rank"><div class="months" id="mon"></div><div class="note">Blue = winter months (Mangsir to Falgun, about Nov to Feb) · निलो = जाडो महिना</div></div>
-<h3>Winter vs summer · जाडो र गर्मी</h3><div class="two" id="seas"></div>
-<h3>Colours and sizes · रङ र साइज</h3><div class="two"><div class="rank" id="r-col"></div><div class="rank" id="r-size"></div></div>
-<h3>Restock soon · छिट्टै थप्नुपर्ने</h3><div class="rank" id="r-re"></div>
-<h3>Slow movers · कम बिकेको</h3><div class="rank" id="r-slow"></div>
-<h3>Market trends · बजारको ट्रेन्ड</h3>
-<div class="ins"><p style="margin:0">The app cannot read TikTok, Instagram or other shops by itself: those sites do not allow it. Ask Claude for a trend report with photos once a month, and save what you learn here.<br>एपले TikTok, Instagram वा अरू पसल आफैँ पढ्न सक्दैन। महिनामा एकपटक Claude लाई ट्रेन्ड रिपोर्ट माग्नुहोस्, र यहाँ टिप्नुहोस्।</p>
-<textarea class="say" id="trend" placeholder="e.g. Fur half-jackets trending on TikTok this Mangsir · यो मंसिरमा फर हाफ ज्याकेट चलेको"></textarea></div>
-</section>
-
-<style>
-.help h3{font-size:20px;color:var(--berry);margin:16px 0 4px}
-.help ul{padding-left:22px;margin:4px 0}
-.help li{margin:3px 0}
-.set{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
-.set h3{color:var(--ink);margin:0 0 6px}
-.set label{display:flex;flex-direction:column;font-weight:600;font-size:14px;gap:4px;margin-top:8px}
-.set input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px}
-.set .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ph-row{display:flex;gap:6px;align-items:center;margin-top:6px}
-.ph-row input{flex:1}
-.ph-row button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:42px;padding:0 12px}
-.pinout{font-family:"Baloo 2";font-size:34px;color:var(--berry);letter-spacing:.12em}
-</style>
-<section class="pane help" id="p-more">
-<h2 style="font-size:26px">Help · मद्दत</h2>
-<h3>बेच्दा</h3>
-<ul><li>Speak मा माइक थिचेर भन्नुहोस्: "रातो भेस्ट L २२०० मा बेचें"। एपले सामान देखाउँछ, थिचेपछि स्टक घट्छ र बिक्री दर्ता हुन्छ।</li><li>वा Items मा सामान खोजेर "Sell" थिच्नुहोस्।</li></ul>
-<div class="owner-only"><h3>नयाँ सामान (दिदी मात्र)</h3>
-<ul><li>Add मा धेरै फोटो एकैचोटि छान्नुहोस्, हरेकमा बोल्नुहोस्। उही डिजाइन अर्को रङमा भए "Same item, another colour" थिच्नुहोस्।</li><li>फोटो नभए Speak मा भन्नुहोस्: "नयाँ ५ वटा रातो भेस्ट १४०० मा ल्याएँ २२०० मा बेच्ने"।</li></ul>
-<h3>विश्लेषण</h3><p>Analysis मा कुन सामान धेरै बिक्यो, कुनबाट धेरै नाफा भयो, महिला-पुरुष-बच्चा, जाडो-गर्मी, रङ र साइज क्रमैसँग देखिन्छ।</p></div>
-<h3>स्टाफले देख्ने</h3><p>स्टाफले बेच्ने मूल्य र बाँकी थान मात्र देख्छ। किनेको मूल्य, नाफा र विश्लेषण देख्दैन।</p>
-
-<div class="set owner-only">
-<h3>Logins · लगइन</h3>
-<div class="row2"><label>Owner username<input id="s-ou"></label><label>Owner password<input id="s-op"></label><label>Staff username<input id="s-su"></label><label>Staff password<input id="s-sp"></label></div>
-<button class="big" id="s-save" style="margin-top:10px">Save logins · सेभ</button> <span class="note" id="s-msg"></span>
-</div>
-<div class="set owner-only">
-<h3>Who approves new phones · अनुमति दिने</h3>
-<label>Owner email · इमेल<input id="s-mail" type="email" placeholder="add later · पछि हाल्नुहोस्"></label>
-<label>Phone numbers · फोन नम्बर</label><div id="s-phones"></div>
-<button class="ghost" id="s-addph" style="margin-top:8px">+ Add number · नम्बर थप्नुहोस्</button>
-</div>
-<div class="set owner-only">
-<h3>Approve a phone · मोबाइललाई अनुमति</h3>
-<label>Device code from staff · स्टाफको मोबाइल कोड<input id="s-dc" autocapitalize="characters" placeholder="D-XXXXXX"></label>
-<button class="big" id="s-mk" style="margin-top:8px">Make PIN · PIN बनाउनुहोस्</button>
-<div id="s-pin"></div>
-<label>Approved phones · अनुमति पाएका</label><div id="s-dev" class="note"></div>
-</div>
-<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="logout">Log out · लगआउट</button><button class="ghost owner-only" id="reset">Reset test data · नमुना फर्काउनुहोस्</button></p>
-<p class="note">Test version: data is saved on this phone only, and items are samples. The shared version saves to the shop's Google Sheet so owner and staff phones see one record. · परीक्षण संस्करण।</p>
-</section>
-</main>
-
-<nav class="bar"><div class="col" role="tablist">
-<button data-t="home" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speak<br>बोल्नुहोस्</button>
-<button data-t="list" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Items<br>सामान</button>
-<button data-t="add" class="owner-only" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/></svg>Add<br>थप्नुहोस्</button>
-<button data-t="log" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>Sales<br>बिक्री</button>
-<button data-t="an" class="owner-only" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analysis<br>विश्लेषण</button>
-<button data-t="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Help<br>मद्दत</button>
-</div></nav>
+<div id="upd" hidden>New version ready · नयाँ संस्करण आयो — <button class="btn sm" id="updbtn">Update · अपडेट</button></div>
+<header class="top"><div class="col"><div class="brand">
+<img src="icon-192.png" alt="">
+<h1>प्रिज्ना फेन्सी<small>PRIZNA FANCY</small></h1>
+<div class="who" id="who"></div>
+<button class="bell" id="bell" aria-label="Alerts · सूचना">🔔<b id="bellN" hidden></b></button>
+</div></div></header>
+<main class="col" id="view"></main>
+<nav class="bar"><div class="col" id="nav"></div></nav>
 </div>
 
 <style>
-dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,420px);background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(20,5,10,.55)}
-dialog label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px;margin-top:10px}
-dialog input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px}
-.dr{display:flex;gap:8px;margin-top:14px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(20,5,10,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:min(100%,820px);max-height:92svh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet .x{float:right;border:0;background:var(--tint);border-radius:50%;width:40px;height:40px;font-size:18px}
+.warnbox{border:2px solid #e0a100;background:#fff7e0;color:#1d1216;border-radius:14px;padding:12px}
+.warnbox.strong{border-color:#c62828;background:#fdecec}
+.qrbig{width:100%;max-width:520px;display:block;margin:0 auto;border-radius:12px;background:#fff}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d1216;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;max-width:90vw}
 </style>
-<dialog id="dlg"><form method="dialog">
-<h3 id="d-title" style="font-size:21px"></h3>
-<label>How many · कति थान<input id="d-qty" type="number" min="1" value="1"></label>
-<label>Sold at each · बिक्री मूल्य (रु)<input id="d-price" type="number" min="0"></label>
-<label>Sold by · कसले बेच्यो<input id="d-by"></label>
-<div class="calc" id="d-calc"></div>
-<div class="dr"><button class="big" value="ok">Confirm · पक्का</button><button class="ghost" value="cancel" formnovalidate>Cancel · रद्द</button></div>
-</form></dialog>
+<div class="sheet" id="sheet" hidden><div id="sheetIn"></div></div>
+<div class="toast" id="toast" hidden></div>
 
-<script>
-{
-const CATS={kurta:["Kurta set","कुर्ता",["kurta","kurtha","कुर्ता","कुर्था","suruwal","सुरुवाल"]],vest:["Vest / half jacket","भेस्ट",["vest","bhest","half jacket","हाफ ज्याकेट","भेस्ट","बेस्ट"]],jacket:["Jacket","ज्याकेट",["jacket","ज्याकेट","fur","फर","coat","कोट"]],sweater:["Sweater","स्वेटर",["sweater","swetar","स्वेटर","poncho","पोन्चो"]],shawl:["Shawl","सल",["shawl","सल","शल"]],saree:["Saree","साडी",["saree","sari","sadi","साडी","सारी"]],tshirt:["T-shirt","टी-सर्ट",["t-shirt","tshirt","t shirt","टी-सर्ट","टिसर्ट","टी सर्ट","टिशर्ट"]],top:["Top","टप",["top","टप"]],jeans:["Jeans / pant","जिन्स",["jeans","jean","pant","जिन्स","पाइन्ट"]],frock:["Frock","फ्रक",["frock","फ्रक"]],shirt:["Shirt","सर्ट",["shirt","सर्ट","शर्ट"]],inner:["Innerwear","भित्री लुगा",["kachha","kachhya","कच्छा","banyan","बनियान","innerwear","underwear"]]};
-const COLS={red:["Red","रातो","#d32f2f",["red","rato","रातो"]],maroon:["Maroon","मरुन","#7b1e2b",["maroon","marun","मरुन"]],rani:["Magenta","रानी","#d1006e",["magenta","rani","रानी"]],wine:["Wine","वाइन","#5b0f2e",["wine","वाइन"]],pink:["Pink","गुलाबी","#e86aa6",["pink","gulabi","गुलाबी"]],yellow:["Yellow","पहेँलो","#f2c230",["yellow","pahelo","पहेँलो","पहेलो","पहेंलो"]],orange:["Orange","सुन्तला","#f07c1b",["orange","suntala","सुन्तला"]],green:["Green","हरियो","#2e8b3d",["green","hariyo","हरियो"]],blue:["Blue","निलो","#1e63c4",["blue","nilo","निलो","नीलो"]],purple:["Purple","बैजनी","#6b3fa0",["purple","baijani","बैजनी"]],black:["Black","कालो","#222222",["black","kalo","कालो"]],white:["White","सेतो","#f4f4f4",["white","seto","सेतो"]],cream:["Cream","क्रिम","#efe3c4",["cream","krim","क्रिम"]],brown:["Brown","खैरो","#6b4226",["brown","khairo","खैरो"]],grey:["Grey","खरानी","#8d8d8d",["grey","gray","kharani","खरानी"]]};
-const MIXW=["printed","print","mix","mixed","chhirke","छिर्केमिर्के","छिर्के","मिक्स","बुट्टे","butte"];
-const FOR={women:["Women","महिला",["women","ladies","महिला","केटी","लेडिज"]],men:["Men","पुरुष",["men","gents","पुरुष","केटा","जेन्स"]],kids:["Kids","बच्चा",["kids","kid","child","bachha","baccha","बच्चा","बच्चाको","नानी","किड्स"]]};
-const SAMPLE=[["vest","women","Woollen vest","ऊनी भेस्ट",["red"],"L",30,1400,2200],["vest","women","Woollen vest","ऊनी भेस्ट",["rani"],"M",25,1400,2200],["vest","women","Woollen vest","ऊनी भेस्ट",["maroon"],"XL",20,1400,2200],["jacket","women","Fur jacket","फर ज्याकेट",["wine"],"L",14,2800,4200],["jacket","women","Fur jacket","फर ज्याकेट",["brown"],"M",10,2800,4200],["sweater","women","Printed poncho sweater","छिर्केमिर्के पोन्चो स्वेटर",["red","black"],"Free",18,1600,2600],["shawl","women","Woollen shawl","ऊनी सल",["maroon"],"One size",20,1050,1800],["kurta","women","Cotton kurta set","सुती कुर्ता सेट",["yellow"],"M",25,1000,1600],["kurta","women","Printed kurta set","छिर्केमिर्के कुर्ता सेट",["white","yellow"],"L",20,1000,1600],["kurta","women","Silk kurta set","सिल्क कुर्ता सेट",["rani"],"M",12,2200,3500],["saree","women","Georgette saree","जर्जेट साडी",["pink","orange","green"],"Free",15,1300,2200],["top","women","Summer top","गर्मीको टप",["white"],"M",25,500,950],["jeans","women","High-waist jeans","हाई वेस्ट जिन्स",["blue"],"28",20,1400,2300],["tshirt","men","Round-neck T-shirt","राउन्ड-नेक टी-सर्ट",["black"],"L",30,450,850],["shirt","men","Check shirt","चेक सर्ट",["blue","white"],"XL",18,900,1500],["jacket","men","Men's puffer jacket","पुरुषको ज्याकेट",["black"],"L",12,2500,3800],["frock","kids","Party frock","पार्टी फ्रक",["pink"],"4-5 yrs",20,750,1350],["tshirt","kids","Kids T-shirt","बच्चाको टी-सर्ट",["yellow"],"6-7 yrs",30,300,600],["sweater","kids","Kids sweater","बच्चाको स्वेटर",["red"],"4-5 yrs",20,600,1100],["inner","kids","Kids innerwear pack","बच्चाको कच्छा प्याक",["white"],"4-5 yrs",60,150,300]];
-const WINTER=["vest","jacket","sweater","shawl"],SUMMER=["top","tshirt","frock"];
-const KEY="prizna-v3",DEV="prizna-device",SECRET="PF-2026-pin";
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
-function seed(){const items=SAMPLE.map((r,i)=>({id:"i"+(i+1),cat:r[0],for:r[1],en:r[2],ne:r[3],cols:r[4],size:r[5],bought:r[6],cost:r[7],price:r[8],sup:"New Road",photo:"",added:"2026-01-05"}));
-const sales=[],R=rnd(7),by=["दिदी","Staff Sita","Staff Ram"];
-for(let m=1;m<=12;m++){const winter=[11,12,1,2].includes(m),summer=[4,5,6,7,8].includes(m);
-for(const it of items){let w=it.cat==="inner"?1.2:WINTER.includes(it.cat)?(winter?1.6:.08):SUMMER.includes(it.cat)?(summer?1.1:.25):.55;if(it.cat==="kurta"&&[9,10].includes(m))w*=2.2;
-const n=Math.floor(w*R()*5);for(let k=0;k<n;k++){const sold=sales.filter(s=>s.item===it.id).reduce((a,s)=>a+s.qty,0);if(sold>=it.bought-1)break;const d=Math.min(28,1+Math.floor(R()*28));if(m===12&&d>10)continue;sales.push({id:"s"+(sales.length+1),item:it.id,qty:1,price:it.price-(R()<.3?100:0),by:by[Math.floor(R()*3)],date:`2026-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`})}}}
-sales.sort((a,b)=>a.date<b.date?-1:1);
-return{items,sales,devices:[],trend:"",cfg:{owner:{u:"prizna",p:"fancy123"},staff:{u:"staff",p:"staff123"},mail:"",phones:["9867100233","9847158871","957088320"]}}}
-let S;try{S=JSON.parse(ls.get(KEY))||seed()}catch(e){S=seed()}
-const save=()=>ls.set(KEY,JSON.stringify(S));
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rs=n=>"रु "+Math.round(n).toLocaleString("en-IN");
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const salesOf=it=>S.sales.filter(s=>s.item===it.id);
-const soldOf=it=>salesOf(it).reduce((a,s)=>a+s.qty,0);
-const left=it=>it.bought-soldOf(it);
-const colBg=cs=>cs.length>1?`linear-gradient(135deg,${cs.map((c,i)=>`${COLS[c][2]} ${i*100/cs.length}% ${(i+1)*100/cs.length}%`).join(",")})`:COLS[cs[0]||"white"][2];
-const colName=cs=>cs.map(c=>COLS[c][1]).join("-")+(cs.length>1?" छिर्केमिर्के":"");
-const colEn=cs=>cs.map(c=>COLS[c][0]).join("/")+(cs.length>1?" mixed":"");
-let role="";const isOwner=()=>role==="owner";
-
-/* install */
-let deferred=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("install").hidden=false});
-$("install").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("install").hidden=true});
-try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")&&!location.hostname.includes("claudeusercontent"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
-
-/* login, roles and phone approval */
-function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);return(h1>>>0)%1000000}
-const pinFor=code=>String(hash(code.trim().toUpperCase()+SECRET)).padStart(6,"0");
-const devId=()=>{let d=ls.get(DEV);if(!d){d="D-"+Math.random().toString(36).slice(2,8).toUpperCase();ls.set(DEV,d)}return d};
-let pendingRole="";
-$("lf").addEventListener("submit",e=>{e.preventDefault();const u=$("lu").value.trim().toLowerCase(),p=$("lp").value;const c=S.cfg;
-const r=u===c.owner.u.toLowerCase()&&p===c.owner.p?"owner":u===c.staff.u.toLowerCase()&&p===c.staff.p?"staff":"";
-if(!r){$("lerr").textContent="Wrong username or password · नाम वा पासवर्ड मिलेन";return}
-const d=devId();if(S.devices.some(x=>x.id===d)||(r==="owner"&&!S.devices.length)){if(!S.devices.some(x=>x.id===d)){S.devices.push({id:d,role:r,date:today(),note:"owner main phone"});save()}enter(r);return}
-pendingRole=r;showApprove()});
-function showApprove(){const d=devId();$("dcode").textContent=d;const msg=encodeURIComponent(`Prizna Fancy app: please allow this phone. Device code ${d}. · कृपया यो मोबाइललाई अनुमति दिनुहोस्। कोड ${d}`);
-const ph=S.cfg.phones.filter(Boolean).map(n=>{const num=n.replace(/\D/g,"");return`<div class="contact"><b>${esc(n)}</b><a href="https://wa.me/977${num}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a><a href="viber://forward?text=${msg}">Viber</a><a href="sms:+977${num}?body=${msg}">SMS</a></div>`}).join("");
-const em=S.cfg.mail?`<div class="contact"><b>${esc(S.cfg.mail)}</b><a href="mailto:${encodeURIComponent(S.cfg.mail)}?subject=${encodeURIComponent("Prizna Fancy: allow new phone")}&body=${msg}">Email</a></div>`:"";
-$("contacts").innerHTML=ph+em+`<div class="note" style="padding-top:6px">If a button does not open, call and read out the code · बटन नखुले फोन गरेर कोड भन्नुहोस्।</div>`;
-$("login").hidden=true;$("approve").hidden=false;$("pin").value="";$("perr").textContent=""}
-$("pinok").addEventListener("click",()=>{if($("pin").value.trim()===pinFor(devId())){S.devices.push({id:devId(),role:pendingRole,date:today(),note:""});save();enter(pendingRole)}else $("perr").textContent="PIN did not match · PIN मिलेन"});
-$("pinback").addEventListener("click",()=>{$("approve").hidden=true;$("login").hidden=false});
-function enter(r){role=r;document.body.classList.toggle("staff",r==="staff");$("login").hidden=true;$("approve").hidden=true;$("app").hidden=false;$("who").innerHTML=(r==="owner"?"Owner · दिदी":"Staff · स्टाफ")+"<br>"+esc(devId());$("hometip").textContent=r==="owner"?"Selling or new stock, say it in one sentence. · बेचेको होस् वा नयाँ सामान, एक वाक्यमा भन्नुहोस्।":"Say what you sold. · के बेच्नुभयो भन्नुहोस्।";tab("home");all()}
-$("logout").addEventListener("click",()=>{$("app").hidden=true;$("login").hidden=false;$("lp").value="";role=""});
-
-/* totals and list */
-function totals(items,sales){let inv=0,stock=0,sum=0,profit=0,sold=0;const ss=sales||S.sales;const by=new Map(items.map(i=>[i.id,i]));for(const it of items){inv+=it.bought*it.cost;stock+=left(it)*it.cost}for(const s of ss){const it=by.get(s.item);if(!it)continue;sold+=s.qty;sum+=s.qty*s.price;profit+=s.qty*(s.price-it.cost)}return{inv,stock,sales:sum,profit,sold}}
-function renderTop(){const pcs=S.items.reduce((a,i)=>a+left(i),0);if(!isOwner()){const td=S.sales.filter(s=>s.date===today());$("tot").innerHTML=`<div class="t"><b>${pcs}</b><span>Pieces in stock · बाँकी थान</span></div><div class="t"><b>${td.reduce((a,s)=>a+s.qty,0)}</b><span>Sold today · आज बिकेको</span></div>`;return}
-const t=totals(S.items);$("tot").innerHTML=`<div class="t"><b>${rs(t.inv)}</b><span>Investment · लगानी</span></div><div class="t"><b>${rs(t.stock)}</b><span>Stock ${pcs} pcs · बाँकी स्टक</span></div><div class="t"><b>${rs(t.sales)}</b><span>Sales · बिक्री</span></div><div class="t g"><b>${rs(t.profit)}</b><span>Profit · नाफा</span></div>`}
-const F={cat:"",col:"",for:"",size:"",q:""};
-const chip=(g,v,l,dot)=>`<button data-g="${g}" data-v="${v}" aria-pressed="${F[g]===v}">${dot?`<span class="dot" style="background:${dot}"></span>`:""}${l}</button>`;
-function match(it){if(F.cat&&it.cat!==F.cat)return false;if(F.col==="mixed"&&it.cols.length<2)return false;if(F.col&&F.col!=="mixed"&&!it.cols.includes(F.col))return false;if(F.for&&it.for!==F.for)return false;if(F.size&&it.size!==F.size)return false;if(F.q){const h=[it.en,it.ne,...CATS[it.cat].slice(0,2),colName(it.cols),colEn(it.cols),...FOR[it.for].slice(0,2),it.size].join(" ").toLowerCase();return F.q.toLowerCase().split(/\s+/).every(w=>h.includes(w))}return true}
-function renderList(){const base=S.items.filter(i=>!F.cat||i.cat===F.cat);const usedCols=Object.keys(COLS).filter(k=>base.some(i=>i.cols.includes(k)));
-$("f-cat").innerHTML=chip("cat","","All · सबै")+Object.entries(CATS).filter(([k])=>S.items.some(i=>i.cat===k)).map(([k,v])=>chip("cat",k,v[0]+" · "+v[1])).join("");
-$("f-col").innerHTML=chip("col","","All colours · सबै रङ")+(base.some(i=>i.cols.length>1)?chip("col","mixed","छिर्केमिर्के · Mixed","conic-gradient(#e86aa6,#f2c230,#1e63c4,#2e8b3d,#e86aa6)"):"")+usedCols.map(k=>chip("col",k,COLS[k][1]+" · "+COLS[k][0],COLS[k][2])).join("");
-$("f-for").innerHTML=chip("for","","Everyone · सबै")+Object.entries(FOR).filter(([k])=>base.some(i=>i.for===k)).map(([k,v])=>chip("for",k,v[1]+" · "+v[0])).join("");
-const sizes=[...new Set(base.filter(i=>match({...i,size:F.size||i.size})).map(i=>i.size))];
-$("f-size").innerHTML=chip("size","","All sizes · सबै साइज")+sizes.map(s=>chip("size",s,esc(s))).join("");
-const items=S.items.filter(match),own=isOwner();
-$("list").innerHTML=items.length?items.map(it=>{const l=left(it),each=it.price-it.cost,earned=salesOf(it).reduce((a,s)=>a+s.qty*(s.price-it.cost),0);
-const thumb=it.photo?`<img class="ph" src="${it.photo}" alt="">`:`<div class="sw" style="background:${colBg(it.cols)}">${esc(colName(it.cols))}</div>`;
-const info=`<h3>${esc(it.en)}</h3><div class="ne">${esc(it.ne)}</div><div class="meta">${esc(colName(it.cols))} · ${esc(it.size)} · ${FOR[it.for][1]}</div>`;
-const stk=`<span class="stk ${l<=0?"out":l<3?"low":""}">${l<=0?"Sold out · सकियो":l+" left · बाँकी"}</span>`;
-const btn=`<button class="sellb" data-sell="${it.id}" ${l<=0?"disabled":""}>Sell · बेच्नुहोस्</button>`;
-return own?`<article class="card">${thumb}<div>${info}<div class="nums"><span>Cost · किनेको</span><b class="n">${rs(it.cost)}</b><span>Price · बेच्ने</span><b class="n">${rs(it.price)}</b><span>In / Sold</span><b class="n">${it.bought} / ${soldOf(it)}</b></div>${stk}</div><div class="pr"><div class="p">${rs(each)}</div><div class="pl">profit each<br>प्रति थान नाफा</div><div class="p" style="font-size:15px;margin-top:6px">${rs(earned)}</div><div class="pl">earned · कमाएको</div>${btn}</div></article>`
-:`<article class="card">${thumb}<div>${info}${stk}</div><div class="pr"><div class="pp">${rs(it.price)}</div><div class="pl">price · बेच्ने मूल्य</div>${btn}</div></article>`}).join(""):`<div class="empty">No items match · मिल्ने सामान छैन</div>`;
-if(own){const t=totals(items,S.sales.filter(s=>items.some(i=>i.id===s.item)));$("fsum").innerHTML=`<span><b>${items.length}</b> types · किसिम</span><span>Invested · लगानी <b class="n">${rs(t.inv)}</b></span><span>Sold · बिक्री <b class="n">${rs(t.sales)}</b> (${t.sold})</span><span>Profit · नाफा <b class="n prof">${rs(t.profit)}</b></span>`}
-else $("fsum").innerHTML=`<span><b>${items.length}</b> types · किसिम</span><span>In stock · बाँकी <b class="n">${items.reduce((a,i)=>a+left(i),0)}</b> pcs</span>`}
-function renderLog(){const own=isOwner();let rows=[...S.sales].reverse();if(!own)rows=rows.filter(s=>s.date>=today().slice(0,8)+"01");rows=rows.slice(0,own?300:200);let q=0,a=0,p=0;
-$("logb").innerHTML=rows.map(s=>{const it=S.items.find(i=>i.id===s.item);if(!it)return"";const pr=s.qty*(s.price-it.cost);q+=s.qty;a+=s.qty*s.price;p+=pr;return`<tr><td class="n">${esc(s.date)}</td><td>${esc(it.en)}<div class="note">${esc(it.ne)} · ${esc(colName(it.cols))} · ${esc(it.size)}</div></td><td class="r n">${s.qty}</td><td class="r n">${rs(s.qty*s.price)}</td><td class="r n prof owner-only">${rs(pr)}</td><td>${esc(s.by)}</td></tr>`}).join("");
-$("logf").innerHTML=`<tr><td colspan="2">Total shown · जम्मा</td><td class="r n">${q}</td><td class="r n">${rs(a)}</td><td class="r n prof owner-only">${rs(p)}</td><td></td></tr>`;$("lognote").textContent=own?"Latest 300 sales shown · पछिल्ला ३०० बिक्री":"This month's sales · यो महिनाको बिक्री"}
-
-/* analysis */
-const PER=[["m","This month · यो महिना"],["3m","3 months · ३ महिना"],["y","This year · यो वर्ष"],["all","All · सबै"]];let per="y";
-function periodSales(){const t=today();if(per==="all")return S.sales;if(per==="y")return S.sales.filter(s=>s.date.slice(0,4)===t.slice(0,4));if(per==="m")return S.sales.filter(s=>s.date.slice(0,7)===t.slice(0,7));const d=new Date();d.setMonth(d.getMonth()-3);const from=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-01";return S.sales.filter(s=>s.date>=from)}
-function group(sales,keyFn){const m=new Map(),by=new Map(S.items.map(i=>[i.id,i]));for(const s of sales){const it=by.get(s.item);if(!it)continue;for(const k of [].concat(keyFn(it))){const g=m.get(k)||{k,qty:0,amt:0,prof:0};g.qty+=s.qty;g.amt+=s.qty*s.price;g.prof+=s.qty*(s.price-it.cost);m.set(k,g)}}return[...m.values()]}
-function bars(el,rows,label,val,fmt,green){const max=Math.max(1,...rows.map(val));$(el).innerHTML=rows.length?rows.map((r,i)=>`<div class="rk"><span class="no">${i+1}</span><span class="lab">${label(r)}</span><span class="tr"><span class="fi${green?" g":""}" style="width:${Math.max(2,val(r)/max*100)}%;display:block"></span></span><span class="v">${fmt(r)}</span></div>`).join(""):`<div class="empty">No sales in this period · यो अवधिमा बिक्री छैन</div>`}
-const itemLab=id=>{const it=S.items.find(i=>i.id===id);return it?`${esc(it.ne)}<div class="note">${esc(colName(it.cols))} · ${esc(it.size)}</div>`:""};
-function renderAn(){if(!isOwner())return;$("per").innerHTML=PER.map(([k,l])=>`<button data-per="${k}" aria-pressed="${per===k}">${l}</button>`).join("");
-const ss=periodSales(),t=totals(S.items,ss);$("akp").innerHTML=`<div><b>${rs(t.sales)}</b><span>Sales · बिक्री</span></div><div><b class="prof">${rs(t.profit)}</b><span>Profit · नाफा</span></div><div><b>${t.sales?Math.round(t.profit/t.sales*100):0}%</b><span>Margin · नाफा प्रतिशत</span></div><div><b>${t.sold}</b><span>Pieces sold · बिकेको थान</span></div>`;
-const byItem=group(ss,i=>i.id),byCat=group(ss,i=>i.cat),byFor=group(ss,i=>i.for),byCol=group(ss,i=>i.cols.length>1?"mixed":i.cols[0]),bySize=group(ss,i=>i.size);
-bars("r-qty",[...byItem].sort((a,b)=>b.qty-a.qty).slice(0,5),r=>itemLab(r.k),r=>r.qty,r=>r.qty+" pcs");
-bars("r-prof",[...byItem].sort((a,b)=>b.prof-a.prof).slice(0,5),r=>itemLab(r.k),r=>r.prof,r=>rs(r.prof),true);
-bars("r-cat",[...byCat].sort((a,b)=>b.amt-a.amt),r=>`${CATS[r.k][1]}<div class="note">${CATS[r.k][0]}</div>`,r=>r.amt,r=>`${rs(r.amt)} · ${r.qty}`);
-bars("r-for",[...byFor].sort((a,b)=>b.amt-a.amt),r=>`${FOR[r.k][1]} · ${FOR[r.k][0]}`,r=>r.amt,r=>`${rs(r.amt)} · ${t.sales?Math.round(r.amt/t.sales*100):0}%`);
-bars("r-col",[...byCol].sort((a,b)=>b.qty-a.qty).slice(0,6),r=>r.k==="mixed"?"छिर्केमिर्के":`<span class="dot" style="background:${COLS[r.k][2]};display:inline-block;vertical-align:-3px"></span> ${COLS[r.k][1]}`,r=>r.qty,r=>r.qty+" pcs");
-bars("r-size",[...bySize].sort((a,b)=>b.qty-a.qty).slice(0,6),r=>"Size "+esc(r.k),r=>r.qty,r=>r.qty+" pcs");
-const yr=today().slice(0,4),mons=Array.from({length:12},(_,i)=>S.sales.filter(s=>s.date.slice(0,7)===`${yr}-${String(i+1).padStart(2,"0")}`).reduce((a,s)=>a+s.qty*s.price,0)),mx=Math.max(1,...mons),MN=["J","F","M","A","M","J","J","A","S","O","N","D"];
-$("mon").innerHTML=mons.map((v,i)=>`<div title="${rs(v)}"><i class="${[0,1,10,11].includes(i)?"w":""}" style="height:${v/mx*100}%"></i><span>${MN[i]}</span></div>`).join("");
-const all=S.sales,wS=all.filter(s=>[11,12,1,2].includes(+s.date.slice(5,7))),sS=all.filter(s=>[4,5,6,7,8].includes(+s.date.slice(5,7)));
-const top3=ss2=>group(ss2,i=>i.cat).sort((a,b)=>b.qty-a.qty).slice(0,3);
-$("seas").innerHTML=[["❄ Winter · जाडो (Nov–Feb)",wS],["☀ Summer · गर्मी (Apr–Aug)",sS]].map(([h,x])=>`<div class="season"><h4>${h}</h4>${top3(x).map((r,i)=>`<div>${i+1}. ${CATS[r.k][1]} · ${CATS[r.k][0]} <span class="note">${r.qty} pcs</span></div>`).join("")||'<div class="note">No data yet</div>'}</div>`).join("");
-const speed=it=>{const d=salesOf(it).filter(s=>s.date>=dAgo(60)).reduce((a,s)=>a+s.qty,0);return d/60*30};
-const re=S.items.map(it=>({k:it.id,l:left(it),v:speed(it)})).filter(x=>x.v>=2&&x.l<=x.v).sort((a,b)=>b.v-a.v).slice(0,6);
-bars("r-re",re,r=>itemLab(r.k),r=>r.v,r=>`${r.l} left · ${Math.round(r.v)}/month`);
-const slow=S.items.map(it=>({k:it.id,l:left(it),last:(salesOf(it).slice(-1)[0]||{}).date||"never"})).filter(x=>x.l>=5&&(x.last==="never"||x.last<dAgo(45))).sort((a,b)=>b.l-a.l).slice(0,6);
-bars("r-slow",slow,r=>itemLab(r.k),r=>r.l,r=>`${r.l} left · last ${r.last}`);
-const ins=[];const c0=[...byCat].sort((a,b)=>b.qty-a.qty)[0],p0=[...byCat].sort((a,b)=>b.prof-a.prof)[0],f0=[...byFor].sort((a,b)=>b.amt-a.amt);
-if(c0)ins.push(`<b>${CATS[c0.k][1]}</b> sold the most pieces (${c0.qty}). · सबैभन्दा धेरै ${CATS[c0.k][1]} बिक्यो।`);
-if(p0)ins.push(`<b>${CATS[p0.k][1]}</b> brought the most profit (${rs(p0.prof)}). · सबैभन्दा धेरै नाफा ${CATS[p0.k][1]} बाट।`);
-if(f0.length>1)ins.push(`${FOR[f0[0].k][1]} items are ${Math.round(f0[0].amt/t.sales*100)}% of sales; ${FOR[f0[f0.length-1].k][1]} only ${Math.round(f0[f0.length-1].amt/t.sales*100)}%. · ${FOR[f0[0].k][1]}को सामान धेरै बिक्छ।`);
-const wt=top3(wS)[0],st=top3(sS)[0];if(wt&&st)ins.push(`Winter's leader is <b>${CATS[wt.k][1]}</b>; summer's is <b>${CATS[st.k][1]}</b>. Buy winter stock by Kartik. · जाडोमा ${CATS[wt.k][1]}, गर्मीमा ${CATS[st.k][1]}। जाडोको सामान कात्तिकभित्रै ल्याउनुहोस्।`);
-if(re[0])ins.push(`Restock soon: ${S.items.find(i=>i.id===re[0].k).ne} (${re[0].l} left). · छिट्टै थप्नुहोस्।`);
-if(slow[0])ins.push(`${S.items.find(i=>i.id===slow[0].k).ne} is not moving (${slow[0].l} left). Try an offer or a reel. · कम बिकेको, अफर वा रिल बनाउनुहोस्।`);
-$("ains").innerHTML=ins.map(x=>`<li>${x}</li>`).join("")||"<li>Record some sales first · पहिले बिक्री दर्ता गर्नुहोस्</li>";$("trend").value=S.trend||""}
-function dAgo(n){const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-$("per").addEventListener("click",e=>{const b=e.target.closest("[data-per]");if(b){per=b.dataset.per;renderAn()}});
-$("trend").addEventListener("change",e=>{S.trend=e.target.value;save()});
-
-/* settings */
-function renderSet(){if(!isOwner())return;const c=S.cfg;$("s-ou").value=c.owner.u;$("s-op").value=c.owner.p;$("s-su").value=c.staff.u;$("s-sp").value=c.staff.p;$("s-mail").value=c.mail||"";
-$("s-phones").innerHTML=c.phones.map((p,i)=>`<div class="ph-row"><input data-ph="${i}" inputmode="tel" value="${esc(p)}"><button data-del="${i}" aria-label="Remove">✕</button></div>${p.replace(/\D/g,"").length!==10?`<div class="note" style="color:#b00020">Check this number: Nepali mobiles have 10 digits · नम्बर जाँच्नुहोस्</div>`:""}`).join("");
-$("s-dev").innerHTML=S.devices.length?S.devices.map(d=>`${esc(d.id)} · ${d.role==="owner"?"Owner":"Staff"} · ${esc(d.date)} <button class="ghost" data-rm="${esc(d.id)}" style="min-height:32px;padding:2px 10px;font-size:13px">Remove</button>`).join("<br>"):"none"}
-$("s-save").addEventListener("click",()=>{const c=S.cfg;const ou=$("s-ou").value.trim(),su=$("s-su").value.trim();if(!ou||!su||$("s-op").value.length<4||$("s-sp").value.length<4||ou.toLowerCase()===su.toLowerCase()){$("s-msg").textContent="Use two different names and passwords of 4+ letters · फरक नाम र ४+ अक्षरको पासवर्ड";return}c.owner={u:ou,p:$("s-op").value};c.staff={u:su,p:$("s-sp").value};save();$("s-msg").textContent="Saved · सेभ भयो ✓"});
-$("s-mail").addEventListener("change",e=>{S.cfg.mail=e.target.value.trim();save()});
-$("s-phones").addEventListener("change",e=>{const i=e.target.dataset.ph;if(i!=null){S.cfg.phones[i]=e.target.value.trim();save();renderSet()}});
-$("s-phones").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!=null){S.cfg.phones.splice(i,1);save();renderSet()}});
-$("s-addph").addEventListener("click",()=>{S.cfg.phones.push("");save();renderSet()});
-$("s-mk").addEventListener("click",()=>{const c=$("s-dc").value.trim().toUpperCase();if(!/^D-[A-Z0-9]{6}$/.test(c)){$("s-pin").innerHTML=`<div class="note" style="color:#b00020">Code looks like D-AB12CD · कोड यस्तो हुन्छ</div>`;return}$("s-pin").innerHTML=`<div class="calc">Give this PIN to the staff · स्टाफलाई यो PIN दिनुहोस्<div class="pinout">${pinFor(c)}</div><span class="note">For phone ${esc(c)}</span></div>`});
-$("s-dev").addEventListener("click",e=>{const id=e.target.dataset.rm;if(id){S.devices=S.devices.filter(d=>d.id!==id);save();renderSet()}});
-$("reset").addEventListener("click",()=>{const keep={devices:S.devices,cfg:S.cfg};S=seed();Object.assign(S,keep);all()});
-
-function all(){renderTop();renderList();renderLog();renderAn();renderSet();save()}
-function tab(t){document.querySelectorAll("nav.bar button").forEach(x=>x.setAttribute("aria-selected",x.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));scrollTo(0,0)}
-document.addEventListener("click",e=>{const c=e.target.closest(".fl button");if(c){const g=c.dataset.g;F[g]=F[g]===c.dataset.v?"":c.dataset.v;if(g==="cat"){F.col="";F.for="";F.size=""}renderList();return}const sb=e.target.closest("[data-sell]");if(sb)openSell(sb.dataset.sell)});
-$("q").addEventListener("input",e=>{F.q=e.target.value.trim();renderList()});
-document.querySelector("nav.bar").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)});
-
-/* sell dialog */
-let cur=null;
-function openSell(id,qty,price){cur=S.items.find(i=>i.id===id);$("d-title").textContent=cur.en+" · "+cur.ne+" ("+colName(cur.cols)+", "+cur.size+")";$("d-qty").value=qty||1;$("d-qty").max=left(cur);$("d-price").value=price||cur.price;$("d-by").value=isOwner()?"दिदी":"Staff";dcalc();const d=$("dlg");d.showModal?d.showModal():d.setAttribute("open","")}
-function dcalc(){if(!cur)return;const q=+$("d-qty").value||0,p=+$("d-price").value||0;$("d-calc").innerHTML=`Total · जम्मा <b>${rs(q*p)}</b>`+(isOwner()?` · Profit · नाफा <b class="prof">${rs(q*(p-cur.cost))}</b>`:"")+` · Stock after · बाँकी <b>${left(cur)-q}</b>`}
-$("d-qty").addEventListener("input",dcalc);$("d-price").addEventListener("input",dcalc);
-$("dlg").addEventListener("close",()=>{if($("dlg").returnValue==="ok"&&cur){const q=Math.max(1,Math.min(+$("d-qty").value||1,left(cur)));S.sales.push({id:"s"+Date.now(),item:cur.id,qty:q,price:+$("d-price").value||cur.price,by:$("d-by").value.trim()||(isOwner()?"दिदी":"Staff"),date:today()});all();$("res").hidden=false;$("res").innerHTML=`<h3>✓ Sale saved · बिक्री दर्ता भयो</h3><div class="note">Stock and sales updated everywhere · स्टक र बिक्री सबै ठाउँमा मिल्यो।</div>`}cur=null});
-
-/* understanding one sentence */
-const has=(t,l)=>l.some(w=>t.includes(w));
-function norm(s){let t=" "+s.toLowerCase().replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)).replace(/[,।]/g," ")+" ";
-t=t.replace(/(\d+)\s*(?:हजार|hajar|thousand)\s*(?:(\d+)\s*(?:सय|saya|sau|hundred))?/g,(m,a,b)=>" "+(+a*1000+(b?+b*100:0))+" ");
-t=t.replace(/(\d+)\s*(?:सय|saya|sau|hundred)/g,(m,a)=>" "+(+a*100)+" ");return t}
-function parse(raw){const t=norm(raw);const o={};
-o.kind=/बेचें|बेचे|बेचेँ|बेच्यो|bechye|beche|bechyo|sold|बिक्री गरें/.test(t)?"sale":/ल्याएँ|ल्याए|ल्याएको|ल्यायो|किनें|किनेको|lyaye|lyayeko|kine|kineko|bought|आयो|नयाँ|naya|new stock/.test(t)?"stock":"";
-o.cat=Object.keys(CATS).find(k=>has(t,CATS[k][2]))||"";
-o.cols=Object.keys(COLS).filter(k=>has(t,COLS[k][3]));o.mixed=has(t,MIXW);
-o.for=has(t,FOR.kids[2])?"kids":has(t,FOR.men[2])?"men":"";
-const sz=t.match(/\s(xxl|xl|xs|s|m|l)(?=[\s]|साइज|size)/)||[];const yrs=t.match(/(\d+-\d+)/);o.size=sz[1]?sz[1].toUpperCase():/मिडियम|medium/.test(t)?"M":/लार्ज|large/.test(t)?"L":/स्मल|small/.test(t)?"S":/एक्स ?एल/.test(t)?"XL":yrs?yrs[1]+" yrs":"";
-const qm=t.match(/(\d+)\s*(?:वटा|ota|wata|थान|than|pcs|piece|ta)(?=\s)/)||t.match(/sold\s+(\d+)\s/);o.qty=qm?+qm[1]:0;
-const cm=t.match(/(\d+)\s*(?:मा|ma|in|को|ko)?\s*(?:ल्याएको|ल्याएँ|ल्याए|किनेको|किनें|lyayeko|lyaye|kineko|kine|bought|cost)/);o.cost=cm?+cm[1]:0;
-const pm=t.match(/(\d+)\s*(?:मा|ma|को|ko)?\s*(?:बेच्ने|bechne|selling|sell|price)/);o.price=pm?+pm[1]:0;
-if(o.kind==="sale"){const nums=(t.match(/\d+/g)||[]).map(Number).filter(n=>n>=50&&n!==o.qty);o.price=o.price||Math.max(0,...nums)}
-const sm=t.match(/(\S+?)\s*(?:बाट|bata)\s/)||t.match(/from\s+(\w+)/);o.sup=sm?sm[1]:"";return o}
-function colPicker(sel){return`<div class="cols" data-cp>${Object.entries(COLS).map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${sel.includes(k)}"><span class="dot" style="background:${v[2]}"></span>${v[1]} · ${v[0]}</button>`).join("")}</div>`}
-function stockForm(o,photo,target,onSave){const cat=o.cat||"kurta";
-target.innerHTML=`<div class="fields">
-<label>Category · किसिम<select data-f="cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===cat?"selected":""}>${v[0]} · ${v[1]}</option>`).join("")}</select></label>
-<label>For · कसको लागि<select data-f="for">${Object.entries(FOR).map(([k,v])=>`<option value="${k}" ${k===(o.for||"women")?"selected":""}>${v[0]} · ${v[1]}</option>`).join("")}</select></label>
-<label class="full">Colour(s) · रङ (tap more than one for mixed · छिर्केमिर्केका लागि धेरै छान्नुहोस्)${colPicker(o.cols||[])}</label>
-<label>Size · साइज<input data-f="size" value="${esc(o.size||"")}"></label>
-<label>Quantity · थान<input data-f="qty" type="number" min="1" value="${o.qty||1}"></label>
-<label>Cost each · किनेको (रु)<input data-f="cost" type="number" min="0" value="${o.cost||""}"></label>
-<label>Selling · बेच्ने (रु)<input data-f="price" type="number" min="0" value="${o.price||""}"></label>
-<label>Name (English)<input data-f="en" value="${esc(o.en||"")}" placeholder="auto"></label>
-<label>नाम (नेपाली)<input data-f="ne" value="${esc(o.ne||"")}" placeholder="आफैँ बन्छ"></label>
-<label class="full">Supplier · कहाँबाट<input data-f="sup" value="${esc(o.sup||"")}"></label></div>
-<div class="calc" data-calc></div><button class="big" data-save style="width:100%;margin-top:10px">Save stock · स्टकमा राख्नुहोस्</button>`;
-const g=f=>target.querySelector(`[data-f="${f}"]`);
-const calc=()=>{const c=+g("cost").value,p=+g("price").value,q=+g("qty").value||0;target.querySelector("[data-calc]").innerHTML=c&&p?`Investment · लगानी <b>${rs(c*q)}</b> · Profit each · प्रति थान <b class="prof">${rs(p-c)}</b> · If all sold · सबै बिके <b class="prof">${rs((p-c)*q)}</b>`:"Add cost and selling price · मूल्य राख्नुहोस्"};
-target.oninput=calc;calc();
-target.querySelector("[data-cp]").addEventListener("click",e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
-target.querySelector("[data-save]").addEventListener("click",()=>{const cs=[...target.querySelectorAll("[data-cp] [aria-pressed=true]")].map(b=>b.dataset.c);const c=g("cat").value,fr=g("for").value;if(!cs.length||!g("size").value.trim()||!+g("cost").value||!+g("price").value){target.querySelector("[data-calc]").innerHTML="<b>Please fill colour, size and both prices · रङ, साइज र मूल्य भर्नुहोस्</b>";return}
-const mixedEn=cs.length>1?"Printed ":"",mixedNe=cs.length>1?"छिर्केमिर्के ":"";
-const it={id:"i"+Date.now()+Math.random().toString(36).slice(2,5),cat:c,for:fr,cols:cs,size:g("size").value.trim(),bought:+g("qty").value||1,cost:+g("cost").value,price:+g("price").value,sup:g("sup").value.trim(),photo:photo||"",added:today(),en:g("en").value.trim()||(fr==="kids"?"Kids ":"")+mixedEn+CATS[c][0],ne:g("ne").value.trim()||(fr==="kids"?"बच्चाको ":"")+mixedNe+CATS[c][1]};
-const same=S.items.find(i=>!photo&&i.cat===it.cat&&i.for===it.for&&i.size===it.size&&i.cost===it.cost&&i.price===it.price&&i.cols.join()===cs.join());
-if(same)same.bought+=it.bought;else S.items.push(it);all();onSave(same||it,!!same)})}
-function againBtn(it,where){where.innerHTML=`<button class="ghost" style="width:100%;margin-top:10px">+ Same item, another colour or size · उही सामान, अर्को रङ वा साइज</button>`;where.firstChild.addEventListener("click",()=>{tab("home");$("res").hidden=false;$("res").innerHTML=`<h3>Same item · उही सामान</h3><div class="note">Change colour, size or quantity · रङ, साइज वा थान फेर्नुहोस्</div><div id="sf"></div>`;stockForm({cat:it.cat,for:it.for,cols:[],size:"",qty:1,cost:it.cost,price:it.price,en:it.en,ne:it.ne,sup:it.sup},"",$("sf"),done)})}
-function done(it,merged){$("res").innerHTML=`<h3>✓ Saved to stock · स्टकमा राखियो</h3><div class="note">${esc(it.en)} · ${esc(colName(it.cols))} · ${esc(it.size)} — ${merged?"added to existing item · पुरानोमा थपियो":"new item · नयाँ"}. Stock now · अहिले ${left(it)}</div><div id="ag"></div>`;againBtn(it,$("ag"));$("say").value=""}
-function understand(){const raw=$("say").value.trim();if(!raw)return;const o=parse(raw);const R=$("res");R.hidden=false;
-if(!o.cat){R.innerHTML=`<h3>Which item? · कुन सामान?</h3><div class="note">Say the item name, like भेस्ट, कुर्ता, स्वेटर.</div>`;return}
-if(o.kind==="stock"){if(!isOwner()){R.innerHTML=`<h3>Only the owner adds stock · नयाँ सामान दिदीले मात्र थप्नुहुन्छ</h3>`;return}R.innerHTML=`<h3>New stock · नयाँ सामान</h3><div class="note">Check and correct, then save · जाँचेर सेभ गर्नुहोस्</div><div id="sf"></div>`;stockForm(o,"",$("sf"),done);return}
-let c=S.items.filter(i=>i.cat===o.cat&&(!o.for||i.for===o.for)&&(!o.size||i.size.toUpperCase()===o.size)&&left(i)>0);
-if(o.cols.length)c=c.filter(i=>o.cols.every(x=>i.cols.includes(x))&&(o.mixed||o.cols.length>1?i.cols.length>1:true));else if(o.mixed)c=c.filter(i=>i.cols.length>1);
-if(!o.for&&c.some(i=>i.for!=="kids"))c=c.filter(i=>i.for!=="kids");
-const got=`${CATS[o.cat][1]} · ${o.cols.length?colName(o.cols):(o.mixed?"छिर्केमिर्के":"any colour")} · ${o.size||"any size"}${o.for?" · "+FOR[o.for][1]:""} · ${o.qty||1} pcs · ${o.price?rs(o.price):"normal price"}`;
-if(!c.length){R.innerHTML=`<h3>Not in stock · स्टकमा छैन</h3><div class="note">Understood · बुझेको: ${esc(got)}</div>`;return}
-R.innerHTML=`<h3>${o.kind==="sale"?"Sale · बिक्री":"Found · भेटियो"}</h3><div class="note">Understood · बुझेको: ${esc(got)}</div><div class="pick">${c.slice(0,6).map(i=>`<button data-pick="${i.id}">${esc(i.en)} · ${esc(i.ne)} — ${esc(colName(i.cols))}, ${esc(i.size)} (${left(i)} left)</button>`).join("")}</div><div class="note" style="margin-top:6px">Tap the right one to confirm · ठिक सामान थिच्नुहोस्</div>`;
-R.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>openSell(b.dataset.pick,o.qty||1,o.price||null)))}
-const EX=["रातो भेस्ट L साइज २२०० मा बेचें","sold 2 black t-shirt L 800 each","नयाँ ५ वटा रानी भेस्ट १४०० मा ल्याएँ २२०० मा बेच्ने","रातो कालो छिर्केमिर्के स्वेटर २५०० मा बेचें"];
-$("ex").innerHTML=EX.map(x=>`<button type="button">${x}</button>`).join("");
-$("ex").addEventListener("click",e=>{if(e.target.tagName==="BUTTON"){$("say").value=e.target.textContent;understand()}});
-$("go").addEventListener("click",understand);
-
-/* microphone: the phone's own Nepali speech recognition; if blocked, use the keyboard mic */
-function listen(onText,btn,msg){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const fail=()=>{if(msg)msg.textContent="Mic not available here. Tap the box and use the 🎤 on your keyboard. · किबोर्डको माइक प्रयोग गर्नुहोस्।";btn&&btn.classList.remove("rec")};
-if(!SR){fail();return}try{const r=new SR();r.lang="ne-NP";r.interimResults=false;btn&&btn.classList.add("rec");if(msg)msg.textContent="Listening… · सुन्दैछु…";r.onresult=e=>{onText(e.results[0][0].transcript);btn&&btn.classList.remove("rec");if(msg)msg.textContent="Got it · बुझें"};r.onerror=fail;r.onend=()=>btn&&btn.classList.remove("rec");r.start()}catch(e){fail()}}
-$("mic").addEventListener("click",()=>listen(t=>{$("say").value=t;understand()},$("mic"),$("micmsg")));
-
-/* many photos */
-let Q=[],qi=0;
-function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,360/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};img.onerror=()=>res("");img.src=r.result};r.readAsDataURL(file)})}
-$("photos").addEventListener("change",async e=>{for(const f of [...e.target.files]){const p=await shrink(f);if(p)Q.push({photo:p,done:false})}qi=Q.findIndex(x=>!x.done);renderQ();e.target.value=""});
-function renderQ(){$("queue").innerHTML=Q.map((x,i)=>`<button data-q="${i}" aria-current="${i===qi}"><img src="${x.photo}" alt="Photo ${i+1}">${x.done?'<span class="ok">✓</span>':""}</button>`).join("");
-const d=$("draft");if(qi<0||!Q[qi]){d.innerHTML=Q.length?`<div class="res"><h3>✓ All photos saved · सबै फोटो स्टकमा राखियो</h3></div>`:"";return}
-d.innerHTML=`<div class="draft"><img src="${Q[qi].photo}" alt=""><div><b>Photo ${qi+1} of ${Q.length}</b><p style="margin:6px 0"><button class="minimic" id="pmic">🎤 Speak · बोल्नुहोस्</button></p><input class="srch" id="ptext" placeholder="रातो भेस्ट L, ५ वटा, १४०० मा ल्याएको, २२०० मा बेच्ने"><div class="note" id="pmsg"></div></div></div><div id="pform" style="margin-top:10px"></div>`;
-const fill=t=>{stockForm(parse(t),Q[qi].photo,$("pform"),it=>{Q[qi].done=true;againBtn(it,$("again"));qi=Q.findIndex(x=>!x.done);renderQ()})};
-fill("");$("ptext").addEventListener("change",e=>fill(e.target.value));
-$("pmic").addEventListener("click",()=>listen(t=>{$("ptext").value=t;fill(t)},null,$("pmsg")))}
-$("queue").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){qi=+b.dataset.q;renderQ()}});
-}
-</script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="screens.js"></script>
 </body>
 </html>
