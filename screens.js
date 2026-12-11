@@ -93,6 +93,7 @@ let lastBack = 0, guardOn = false;
 const guard = () => { try { history.pushState({pf: Date.now()}, ""); guardOn = true; } catch(e) {} };
 window.addEventListener("popstate", () => {
   if (!guardOn || $("#app").hidden) return;
+  const qf = document.querySelector(".qrfull"); if (qf) { qf.remove(); guard(); return; }
   if (!$("#sheet").hidden) { closeSheet(); guard(); return; }
   if (hist.length) { back(); guard(); return; }
   if (cur[0] !== "home") { hist = []; cur = ["home"]; render(); guard(); return; }
@@ -117,7 +118,24 @@ function render(){ const [r, ...a] = cur; const tab = ["stock","item","add","pur
   const fn = SCREENS[r] || SCREENS.home; view().innerHTML = ""; fn(...a); P.fillImgs(view()); window.scrollTo(0,0); renderBell(); }
 const backBtn = () => hist.length ? `<button class="back" data-back>← Back · पछाडि</button>` : "";
 document.addEventListener("click", e => { if (e.target.closest("[data-back]")) back(); const g = e.target.closest("[data-go]"); if (g) { const [r,...a] = g.dataset.go.split("|"); go(r, ...a); } });
-function renderBell(){ const n = S && own() ? S.alerts.filter(a => !a.seen).length : 0; const b = $("#bellN"); if (!b) return; b.hidden = !n; b.textContent = n; $("#bell").hidden = !own(); }
+(function(){ const st = document.createElement("style"); st.textContent = `@keyframes pfring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+.bell.ring{animation:pfring .9s ease 2;transform-origin:50% 10%}
+.qrfull{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.qrfull img{width:min(94vw,80vh);height:auto;max-height:78vh;object-fit:contain}
+.qrfull b{font-size:24px;color:#222}.qrfull .x2{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#f3e3e7;font-size:22px}
+.addbox{border:2px dashed var(--red)!important;color:var(--red)!important;background:transparent!important}`; document.head.appendChild(st); })();
+const BELL = {sound:"🔔", vibrate:"📳", silent:"🔕"};
+function renderBell(){ const n = S && own() ? S.alerts.filter(a => !a.seen).length : 0; const b = $("#bellN"), bl = $("#bell"); if (!b) return; b.hidden = !n; b.textContent = n; bl.hidden = !own();
+  if (bl.firstChild && bl.firstChild.nodeType === 3) bl.firstChild.nodeValue = BELL[P.soundMode()]; bl.title = {sound:"Sound · आवाज", vibrate:"Vibrate · भाइब्रेसन", silent:"Silent · साइलेन्ट"}[P.soundMode()]; }
+P.onAlert = () => { renderBell(); const bl = $("#bell"); if (!bl) return; bl.classList.remove("ring"); void bl.offsetWidth; bl.classList.add("ring"); };
+function soundPicker(){ const m = P.soundMode();
+  return `<div class="card"><b>Alert sound · सूचनाको आवाज</b><div class="note">When something is wrong (price, low stock, new order, cash difference) the bell rings. · केही गलत भए घण्टी बज्छ।</div>
+  <div class="boxes" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px">${[["sound","🔔","Sound","आवाज"],["vibrate","📳","Vibrate","भाइब्रेसन"],["silent","🔕","Silent","साइलेन्ट"]].map(x => `<button class="box" data-snd="${x[0]}" aria-pressed="${m===x[0]}" style="min-height:70px"><span style="font-size:26px">${x[1]}</span>${x[2]}<small>${x[3]}</small></button>`).join("")}</div>
+  <button class="btn soft sm" id="sndtest" style="margin-top:8px">▶ Test · बजाएर हेर्नुहोस्</button></div>`; }
+function soundWire(){ $$("[data-snd]").forEach(x => x.onclick = () => { S.opts.sound = x.dataset.snd; P.save(); renderBell(); render(); P.ring(false); toast({sound:"🔔 Sound on · आवाज खुला", vibrate:"📳 Vibrate only · भाइब्रेसन मात्र", silent:"🔕 Silent · साइलेन्ट"}[S.opts.sound]); });
+  const t = $("#sndtest"); if (t) t.onclick = () => { P.ring(true); P.onAlert(); }; }
+function showQR(q){ const d = document.createElement("div"); d.className = "qrfull"; d.innerHTML = `<button class="x2" aria-label="Close · बन्द">✕</button><b>${esc(q.name)}</b><img data-img="${q.img}" alt="QR"><div class="note">${esc(S.shop.en)} · ${esc(S.shop.ne)}</div><div class="note">Tap anywhere to close · जहाँ थिचे पनि बन्द हुन्छ</div>`;
+  d.onclick = () => d.remove(); document.body.appendChild(d); P.fillImgs(d); }
 $("#bell").onclick = () => go("alerts");
 
 /* ================= HOME ================= */
@@ -175,7 +193,7 @@ async function understand(){ const raw = ($("#say")||{}).value || ""; if (!raw.t
     if (!ok) return toast("Choose the category in the form · फारममा किसिम छान्नुहोस्");
     const k = "c" + Date.now().toString(36); S.cats.push({k, en:p.unknown, ne:p.unknown, words:p.unknown}); P.log("Category added · किसिम थपियो", p.unknown); P.save();
     p.rows.forEach(r => r.cat = k); p.cat = k; }
-  if (p.kind === "stock") { if (!own()) return sheet(`<h2>Only the owner adds stock · नयाँ सामान मालिकले मात्र थप्नुहुन्छ</h2>`); return stockForms(p.rows.map(r => ({...r, sup:p.sup})), raw); }
+  if (p.kind === "stock") { if (!own()) return sheet(`<h2>Only the owner adds stock · नयाँ सामान मालिकले मात्र थप्नुहुन्छ</h2>`); return stockForms(p.rows.map(r => ({...r, sup:p.sup})), raw, null, p.credit); }
   if (!p.cat) return sheet(`<h2>Which item? · कुन सामान?</h2><p>Say the item name, like भेस्ट, कुर्ता, साडी. · सामानको नाम भन्नुहोस्।</p>`);
   const r0 = p.rows[0];
   let c = S.items.filter(i => i.cat === p.cat && i.stock > 0 && (!r0.for || i.for === r0.for) && (!r0.size || String(i.size).toUpperCase() === r0.size.toUpperCase()));
@@ -192,7 +210,7 @@ async function understand(){ const raw = ($("#say")||{}).value || ""; if (!raw.t
 function colPicker(sel){ return `<div class="boxes" style="grid-template-columns:repeat(auto-fill,minmax(92px,1fr))">${S.cols.map(c => `<button type="button" class="box" data-c="${c.k}" aria-pressed="${(sel||[]).includes(c.k)}" style="min-height:62px;padding:6px"><span class="sw" style="background:${c.hex};width:26px;height:26px"></span>${esc(c.en)}<small>${esc(c.ne)}</small></button>`).join("")}</div>`; }
 function rowForm(r, i){ const m = (f, v) => (v === "" || v == null || v === 0) ? "blink" : "";
   return `<div class="card" data-row="${i}">
-  <div class="row" style="justify-content:space-between"><b>Item ${i+1} · सामान ${P.toNe(i+1)}</b>${i ? `<button type="button" class="btn soft sm" data-rm>Remove · हटाउनुहोस्</button>` : ""}</div>
+  <div class="row" style="justify-content:space-between"><b>Item ${i+1} · सामान ${P.toNe(i+1)}</b>${r.hint ? `<span class="tag low">${esc(r.hint)}</span>` : ""}${i ? `<button type="button" class="btn soft sm" data-rm>Remove · हटाउनुहोस्</button>` : ""}</div>
   <div class="grid2" style="margin-top:6px">
    <label>Category · किसिम<select data-f="cat" class="${m("cat",r.cat)}"><option value="">Choose · छान्नुहोस्</option>${S.cats.map(c => `<option value="${c.k}" ${c.k===r.cat?"selected":""}>${esc(c.en)} · ${esc(c.ne)}</option>`).join("")}</select></label>
    <label>For · कसको लागि<select data-f="for">${D.FOR.map(f => `<option value="${f[0]}" ${f[0]===(r.for||"women")?"selected":""}>${f[1]} · ${f[2]}</option>`).join("")}</select></label>
@@ -207,12 +225,12 @@ function rowForm(r, i){ const m = (f, v) => (v === "" || v == null || v === 0) ?
   <div style="margin-top:8px"><b class="note">Colour(s) · रङ — tap more than one for mixed · छिर्केमिर्केका लागि धेरै छान्नुहोस्</b><div class="${(r.cols||[]).length?"":"blink"}" data-cpw style="border-radius:12px;padding:2px">${colPicker(r.cols)}</div></div>
   <div class="row" style="margin-top:8px"><label class="btn soft sm" style="display:inline-flex;align-items:center">📷 Photo · फोटो<input type="file" accept="image/*" data-photo hidden></label><span data-pv class="note">${r.photo ? "1 photo · फोटो" : "optional · ऐच्छिक"}</span></div>
   </div>`; }
-function stockForms(rows, raw, photo){ let R = rows.map((r,i) => ({...r, photo: i === 0 ? photo : null}));
+function stockForms(rows, raw, photo, credit0){ let R = rows.map((r,i) => ({...r, photo: i === 0 ? photo : null}));
   const draw = () => {
-    sheet(`<h2>New stock · नयाँ सामान</h2>${raw ? `<p class="note">You said · तपाईंले भन्नुभयो: "${esc(raw)}"</p>` : ""}<p class="note">Yellow blinking boxes are empty. You can save now and fill them later. · पहेँलो झिमझिम ठाउँ खाली छ। अहिले सेभ गरेर पछि भर्न मिल्छ।</p>
+    sheet(`<h2>New stock · नयाँ सामान</h2>${raw ? `<p class="note">You said · तपाईंले भन्नुभयो: "${esc(raw)}"</p>` : ""}<div class="card" style="background:var(--tint)"><b>${R.length} items found · ${P.toNe(R.length)} वटा सामान भेटियो</b>${R[0] && R[0].sup ? `<br>Supplier · कहाँबाट: <b>${esc(R[0].sup)}</b>` : ""}<br>Paid · भुक्तानी: <b>${credit0 ? "Credit · उधारो" : "Cash · नगद"}</b></div><p class="note">Yellow blinking boxes are empty. You can save now and fill them later. · पहेँलो झिमझिम ठाउँ खाली छ। अहिले सेभ गरेर पछि भर्न मिल्छ।</p>
     <form id="sf">${R.map(rowForm).join("")}</form>
     <div class="row"><button class="btn soft" id="addRow">+ Another size or colour · अर्को साइज वा रङ</button></div>
-    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="onCredit" style="width:22px;height:22px"> Bought on credit from supplier · सप्लायरसँग उधारोमा ल्याएको</label>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="onCredit" ${credit0 ? "checked" : ""} style="width:22px;height:22px"> Bought on credit from supplier · सप्लायरसँग उधारोमा ल्याएको</label>
     <div class="card" id="sfcalc"></div>
     <button class="btn full" id="saveAll">Save all · सबै सेभ गर्नुहोस्</button>`, root => {
       const read = () => R = $$("#sf [data-row]").map((el, i) => { const g = f => el.querySelector(`[data-f="${f}"]`).value.trim();
@@ -380,7 +398,7 @@ SCREENS.add = () => { let Q = [];
     $$("#queue [data-q]").forEach(b => b.onclick = () => draft(+b.dataset.q)); const n = Q.findIndex(x => !x.done); draft(n); };
   const draft = (i) => { if (i < 0) { $("#draft").innerHTML = Q.length ? `<p class="prof">✓ All photos saved · सबै फोटो सेभ भयो</p>` : ""; return; }
     $("#draft").innerHTML = `<div class="card" style="margin-top:10px"><b>Photo ${i+1} of ${Q.length}</b><div class="row" style="margin:6px 0"><button class="btn sm" id="pmic">🎤 Speak · बोल्नुहोस्</button><span class="note" id="pmsg"></span></div><input id="ptext" placeholder="रातो भेस्ट L ५ वटा १४०० मा ल्याएको २२०० मा बेच्ने"><button class="btn full" id="pgo" style="margin-top:8px">Next · अगाडि</button></div>`;
-    const run = () => { const t = $("#ptext").value; const p = P.parse("नयाँ " + t); stockForms(p.rows.map(r => ({...r, sup:p.sup})), t, Q[i].img); Q[i].done = true; const keep = Q; setTimeout(() => { if (cur[0] === "add") drawQ(); }, 0); };
+    const run = () => { const t = $("#ptext").value; const p = P.parse("नयाँ " + t); stockForms(p.rows.map(r => ({...r, sup:p.sup})), t, Q[i].img, p.credit); Q[i].done = true; const keep = Q; setTimeout(() => { if (cur[0] === "add") drawQ(); }, 0); };
     $("#pgo").onclick = run; $("#pmic").onclick = () => listen(t => { $("#ptext").value = t; run(); }, null, $("#pmsg")); };
   $("#photos").onchange = async e => { for (const f of [...e.target.files]) { const d = await P.shrink(f); if (d) Q.push({img: await P.putImg(d), done:false}); } drawQ(); };
 };
@@ -445,7 +463,7 @@ function returnSale(id){ const s = S.sales.find(x => x.id === id); if (!s) retur
 SCREENS.qr = (pref) => { const list = S.qrs;
   view().innerHTML = `${backBtn()}<h2>Pay by QR · QR बाट तिर्नुहोस्</h2>${list.length ? `<p class="note">Tap the one the customer wants. · ग्राहकले रोजेको थिच्नुहोस्।</p><div class="boxes">${list.map((q,i) => `<button class="box" data-qr="${i}" ${pref && q.name.toLowerCase().includes(pref) ? 'aria-pressed="true"' : ""}><img data-img="${q.img}" alt="" style="width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px"><span>${esc(q.name)}</span></button>`).join("")}</div>`
     : `<div class="empty">No QR codes yet · QR छैन<br>${own() ? `<button class="btn" data-go="setqr" style="margin-top:8px">Add QR photos · QR फोटो हाल्नुहोस्</button>` : "Ask the owner to add them · मालिकलाई हाल्न भन्नुहोस्"}</div>`}`;
-  $$("[data-qr]").forEach(b => b.onclick = () => { const q = list[+b.dataset.qr]; sheet(`<h2 style="text-align:center">${esc(q.name)}</h2><img data-img="${q.img}" class="qrbig" alt="QR"><p class="note" style="text-align:center">${esc(S.shop.en)} · ${esc(S.shop.ne)}</p>`); }); };
+  $$("[data-qr]").forEach(b => b.onclick = () => showQR(list[+b.dataset.qr])); };
 
 /* ---------- online orders ---------- */
 const OST = [["new","New","नयाँ"],["confirmed","Phone confirmed","फोनमा पक्का"],["packed","Packed","प्याक भयो"],["sent","Sent","पठाइयो"],["paid","Paid","पैसा आयो"],["cancelled","Cancelled","रद्द"]];
@@ -531,8 +549,8 @@ SCREENS.closing = () => { const tk = P.todayKey(), ts = S.sales.filter(s => P.da
 SCREENS.payments = () => { const b = P.toBS(Date.now()), rows = S.sales.filter(s => { const x = P.toBS(s.t); return x.y === b.y && x.m === b.m; });
   view().innerHTML = `${backBtn()}<h2>Payment methods · भुक्तानीको तरिका</h2><p class="note">${D.BS_MONTHS[b.m][1]} ${P.toNe(b.y)}</p><div class="card list">${D.PAY.map(p => { const rr = rows.filter(s => s.pay === p[0]); return `<div class="li"><span class="grow"><b>${p[1]} · ${p[2]}</b><br><span class="note">${rr.length} sales</span></span><b class="n">${rs(P.sum(rr, s => s.qty*s.price))}</b></div>`; }).join("")}</div>`; };
 SCREENS.alerts = () => { const list = S.alerts.slice(0,300);
-  view().innerHTML = `${backBtn()}<h2>Alerts · सूचना</h2><button class="btn soft sm" id="seen">Mark all seen · सबै हेरें</button><div class="card list" style="margin-top:8px">${list.map(a => `<div class="li" style="${a.seen?"":"background:var(--tint);border-radius:10px;padding:10px"}"><span style="font-size:20px">${{price:"⚠️",low:"📉",order:"📦",return:"↩️",cash:"💵",stock:"📦"}[a.kind]||"🔔"}</span><span class="grow">${esc(a.msg)}<br><span class="note">${PF.bsLabel(a.t)} · ${esc(a.who)}</span></span></div>`).join("") || `<div class="empty">No alerts · सूचना छैन</div>`}</div>`;
-  $("#seen").onclick = () => { S.alerts.forEach(a => a.seen = true); bump(); render(); }; };
+  view().innerHTML = `${backBtn()}<h2>Alerts · सूचना</h2>${soundPicker()}<button class="btn soft sm" id="seen">Mark all seen · सबै हेरें</button><div class="card list" style="margin-top:8px">${list.map(a => `<div class="li" style="${a.seen?"":"background:var(--tint);border-radius:10px;padding:10px"}"><span style="font-size:20px">${{price:"⚠️",low:"📉",order:"📦",return:"↩️",cash:"💵",stock:"📦"}[a.kind]||"🔔"}</span><span class="grow">${esc(a.msg)}<br><span class="note">${PF.bsLabel(a.t)} · ${esc(a.who)}</span></span></div>`).join("") || `<div class="empty">No alerts · सूचना छैन</div>`}</div>`;
+  soundWire(); $("#seen").onclick = () => { S.alerts.forEach(a => a.seen = true); bump(); render(); }; };
 SCREENS.audit = () => { view().innerHTML = `${backBtn()}<h2>History of changes · काम गरेको इतिहास</h2><p class="note">Every change is saved here and cannot be deleted. · हरेक परिवर्तन यहाँ बस्छ, मेटाउन मिल्दैन।</p><div class="card list">${S.audit.slice(0,400).map(a => `<div class="li"><span class="grow"><b>${esc(a.action)}</b> ${esc(a.detail||"")}<br><span class="note">${PF.bsLabel(a.t)} · ${esc(a.who)}</span></span></div>`).join("") || `<div class="empty">—</div>`}</div>`; };
 
 /* ---------- analysis ---------- */
@@ -679,11 +697,24 @@ SCREENS.setphones = () => { view().innerHTML = `${backBtn()}<h2>Phones & approva
   $("#pa").onclick = () => { S.phones.push(""); P.save(); render(); };
   $("#mk").onclick = () => { const c = $("#dc").value.trim().toUpperCase(); if (!/^D-[A-Z0-9]{6}$/.test(c)) return $("#pin").innerHTML = `<div class="note neg">Code looks like D-AB12CD · कोड यस्तो हुन्छ</div>`; P.log("PIN made · PIN बनाइयो", c); P.save(); $("#pin").innerHTML = `<div class="warnbox" style="margin-top:8px">Give this PIN · यो PIN दिनुहोस्: <b style="font-size:28px;letter-spacing:.12em">${pinFor(c)}</b></div>`; };
   $$("[data-dr]").forEach(x => x.onclick = () => { const d = S.devices.splice(+x.dataset.dr, 1)[0]; P.log("Phone removed · मोबाइल हटाइयो", d.id); P.save(); render(); }); };
-SCREENS.setqr = () => { view().innerHTML = `${backBtn()}<h2>QR codes · QR कोड</h2><p class="note">Photograph each QR (eSewa, Fonepay, Khalti, bank) and give it a name. · हरेक QR को फोटो खिचेर नाम दिनुहोस्।</p>
-  <div class="card"><div class="grid2"><label>Name · नाम<input id="qn" placeholder="eSewa"></label><label class="btn soft" style="display:flex;align-items:center;justify-content:center;margin-top:22px">📷 Photo · फोटो<input type="file" accept="image/*" id="qf" hidden></label></div></div>
-  <div class="boxes">${S.qrs.map((q,i) => `<div class="box"><img data-img="${q.img}" alt="" style="width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px"><span>${esc(q.name)}</span><button class="btn soft sm" data-qd="${i}">Remove · हटाउनुहोस्</button></div>`).join("") || `<div class="empty">No QR yet · QR छैन</div>`}</div>`;
-  $("#qf").onchange = async e => { const f = e.target.files[0]; if (!f) return; const d = await P.shrink(f, 1000); S.qrs.push({name:$("#qn").value.trim() || "QR", img: await P.putImg(d)}); P.log("QR added · QR थपियो", ""); P.save(); render(); };
-  $$("[data-qd]").forEach(x => x.onclick = () => { const q = S.qrs.splice(+x.dataset.qd, 1)[0]; P.delImg(q.img); P.save(); render(); }); };
+SCREENS.setqr = () => { const NAMES = ["eSewa","Fonepay","Khalti","Bank · बैंक","Other · अन्य"];
+  view().innerHTML = `${backBtn()}<h2>QR codes · QR कोड</h2><p class="note">Tap <b>＋ Add QR</b> to add eSewa, Fonepay, Khalti or any bank QR. Tap a QR to see it big. Everything saves by itself. · <b>＋ Add QR</b> थिचेर QR थप्नुहोस्। QR थिचे ठूलो देखिन्छ। सबै आफैँ सेभ हुन्छ।</p>
+  <div class="boxes">${S.qrs.map((q,i) => `<div class="box" style="gap:6px"><img data-img="${q.img}" data-qv="${i}" alt="" style="width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;cursor:zoom-in">
+   <input data-qn="${i}" value="${esc(q.name)}" style="text-align:center;font-weight:700">
+   <div class="row" style="justify-content:center;gap:4px">${NAMES.slice(0,4).map(n => `<button class="btn soft sm" data-qs="${i}" data-v="${esc(n)}" style="min-height:30px;padding:2px 6px;font-size:12px">${esc(n.split(" ·")[0])}</button>`).join("")}</div>
+   <button class="btn ghost sm" data-qd="${i}">Remove · हटाउनुहोस्</button></div>`).join("")}
+   <button class="box addbox" id="qadd" style="min-height:180px"><span style="font-size:44px;line-height:1">＋</span>Add QR<small>QR थप्नुहोस्</small></button></div>
+  <div class="note" style="margin-top:8px">✓ ${S.qrs.length} QR saved automatically · ${P.toNe(S.qrs.length)} वटा QR आफैँ सेभ भएका छन्</div>`;
+  const add = async files => { let n = 0; for (const f of files) { const d = await P.shrink(f, 1000); if (!d) continue; const used = S.qrs.map(q => q.name);
+      S.qrs.push({name: NAMES.find(x => !used.includes(x)) || ("QR " + (S.qrs.length + 1)), img: await P.putImg(d)}); n++; }
+    if (n) { P.log("QR added · QR थपियो", String(n)); P.save(); closeSheet(); render(); toast(`✓ ${n} QR saved · सेभ भयो`); } };
+  $("#qadd").onclick = () => sheet(`<h2>Add QR · QR थप्नुहोस्</h2><div class="grid2"><label class="box" style="min-height:110px"><span style="font-size:34px">📷</span>Take photo<small>फोटो खिच्नुहोस्</small><input type="file" accept="image/*" capture="environment" id="qcam" hidden></label>
+    <label class="box" style="min-height:110px"><span style="font-size:34px">🖼️</span>From gallery<small>ग्यालरीबाट (धेरै एकैचोटि)</small><input type="file" accept="image/*" multiple id="qgal" hidden></label></div>`,
+    r => { r.querySelector("#qcam").onchange = e => add([...e.target.files]); r.querySelector("#qgal").onchange = e => add([...e.target.files]); });
+  $$("[data-qv]").forEach(x => x.onclick = () => showQR(S.qrs[+x.dataset.qv]));
+  $$("[data-qn]").forEach(x => x.onchange = () => { S.qrs[+x.dataset.qn].name = x.value.trim() || "QR"; P.save(); toast("✓ Saved · सेभ भयो"); });
+  $$("[data-qs]").forEach(x => x.onclick = () => { S.qrs[+x.dataset.qs].name = x.dataset.v; P.save(); render(); toast("✓ Saved · सेभ भयो"); });
+  $$("[data-qd]").forEach(x => x.onclick = async () => { if (!await ask("Remove QR? · QR हटाउने?", esc(S.qrs[+x.dataset.qd].name))) return; const q = S.qrs.splice(+x.dataset.qd, 1)[0]; P.delImg(q.img); P.save(); render(); }); };
 SCREENS.setcats = () => { view().innerHTML = `${backBtn()}<h2>Categories · किसिम</h2><button class="btn" id="nc">+ New category · नयाँ किसिम</button><div class="boxes" style="margin-top:10px">${S.cats.map((c,i) => `<button class="box" data-ce="${i}">${esc(c.en)}<small>${esc(c.ne)} · ${S.items.filter(x => x.cat === c.k).length}</small></button>`).join("")}</div>`;
   $("#nc").onclick = () => catEditor(); $$("[data-ce]").forEach(b => b.onclick = () => catEditor(S.cats[+b.dataset.ce])); };
 SCREENS.setcols = () => { view().innerHTML = `${backBtn()}<h2>Colours · रङ</h2><div class="card"><div class="grid2"><label>Name (English)<input id="ce"></label><label>नाम (Nepali)<input id="cn"></label><label>Colour · रङ<input id="ch" type="color" value="#c8102e" style="height:46px"></label></div><button class="btn" id="ca" style="margin-top:8px">+ Add colour · रङ थप्नुहोस्</button></div>
@@ -706,7 +737,8 @@ SCREENS.setdel = () => { view().innerHTML = `${backBtn()}<h2>Delivery & rules ·
 SCREENS.setopts = () => { const o = S.opts; view().innerHTML = `${backBtn()}<h2>Options · विकल्पहरू</h2><div class="card">
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="big" ${o.big?"checked":""} style="width:22px;height:22px"> Large text · ठूलो अक्षर</label>
   ${field("low","Low stock alert at","कति बाँकी हुँदा सूचना",o.lowDefault,"number")}${field("le","Loyalty: discount after every N purchases","नियमित ग्राहक: कति पटकपछि छुट",o.loyaltyEvery,"number")}${field("lp","Loyalty discount %","नियमित ग्राहक छुट %",o.loyaltyPct,"number")}
-  <button class="btn" id="sv" style="margin-top:10px">Save · सेभ</button></div>`;
+  <button class="btn" id="sv" style="margin-top:10px">Save · सेभ</button></div>${soundPicker()}`;
+  soundWire();
   $("#sv").onclick = () => { Object.assign(o, {big:$("#big").checked, lowDefault:+$("#low").value||0, loyaltyEvery:+$("#le").value||0, loyaltyPct:+$("#lp").value||0}); document.body.classList.toggle("big", o.big); P.save(); toast("Saved · सेभ भयो"); }; };
 SCREENS.setbackup = () => { view().innerHTML = `${backBtn()}<h2>Backup & export · ब्याकअप</h2>
   <div class="card"><b>Backup (everything, with photos) · पूरा ब्याकअप</b><p class="note">Do this every week and save the file in Google Drive or send it to yourself. · हप्तामा एकपटक गरेर Google Drive मा राख्नुहोस्।</p><button class="btn" id="bk">⬇ Download backup · ब्याकअप डाउनलोड</button></div>

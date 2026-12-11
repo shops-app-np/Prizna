@@ -1,5 +1,5 @@
 /* Prizna Fancy service worker: works offline, shows an Update bar for new versions */
-const CACHE = "prizna-v4.2";
+const CACHE = "prizna-v4.5";
 const FILES = ["./","./index.html","./data.js","./core.js","./screens.js","./manifest.webmanifest","./logo.jpg","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener("message", e => { if (e.data === "skip") self.skipWaiting(); });

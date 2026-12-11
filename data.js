@@ -1,6 +1,6 @@
 /* Prizna Fancy app: built-in lists. Everything here can be changed inside the app (Settings). */
 window.PF_DATA = {
-VERSION: "4.2",
+VERSION: "4.5",
 SHOP: {en:"Prizna Fancy", ne:"प्रिज्ना फेन्सी", tagline:"Ladies, Gents & Kids Collection · लेडिज, जेन्स तथा किड्स कलेक्सन", address:"Tilottama, Rupandehi · तिलोत्तमा, रुपन्देही", pan:"", phone:"9867100233"},
 PHONES: ["9867100233","9847158871","9857088320"],
 /* [key, English, Nepali, extra words the app should recognise when spoken] */
@@ -11,7 +11,7 @@ CATS: [
 ["lehenga","Lehenga","लेहेंगा","lehenga लेहेंगा लहंगा"],
 ["gown","Gown","गाउन","gown गाउन"],
 ["top","Top","टप","top टप"],
-["tshirt","T-shirt","टी-सर्ट","t-shirt tshirt टी-सर्ट टिसर्ट टिशर्ट"],
+["tshirt","T-shirt","टी-सर्ट","t-shirt tshirt टी-सर्ट टिसर्ट टिशर्ट टीसर्ट"],
 ["shirt","Shirt","सर्ट","shirt सर्ट शर्ट"],
 ["jeans","Jeans","जिन्स","jeans jean जिन्स"],
 ["pant","Pant / Trouser","पाइन्ट","pant pants trouser पाइन्ट पेन्ट"],
@@ -61,7 +61,7 @@ COLS: [
 ["silver","Silver","चाँदी रङ","#b8bcc4","silver चाँदी"]
 ],
 MIXW: "printed print mix mixed chhirke छिर्केमिर्के छिर्के मिक्स बुट्टे butte",
-FOR: [["women","Women","महिला","women ladies महिला केटी लेडिज"],["men","Men","पुरुष","men gents पुरुष केटा जेन्स"],["kids","Kids","बच्चा","kids kid child bachha baccha बच्चा बच्चाको नानी किड्स"],["all","Everyone","सबै","unisex"]],
+FOR: [["women","Women","महिला","women ladies महिला केटी लेडिज महिलाको केटीको"],["men","Men","पुरुष","men gents पुरुष केटा जेन्स केटाको मान्छेको पुरुषको"],["kids","Kids","बच्चा","kids kid child bachha baccha बच्चा बच्चाको नानी किड्स"],["all","Everyone","सबै","unisex"]],
 PAY: [["cash","Cash","नगद"],["esewa","eSewa","इसेवा"],["fonepay","Fonepay","फोनपे"],["khalti","Khalti","खल्ती"],["bank","Bank","बैंक"],["credit","Credit (Udharo)","उधारो"]],
 EXPCATS: [["rent","Rent","भाडा"],["salary","Salary","तलब"],["electricity","Electricity","बिजुली"],["transport","Transport","ढुवानी"],["internet","Internet / Phone","इन्टरनेट/फोन"],["tax","Tax / Fee","कर/शुल्क"],["other","Other","अन्य"]],
 SOCIAL: [["Facebook",""],["Instagram",""],["TikTok",""],["WhatsApp","9867100233"],["Viber","9867100233"]],
