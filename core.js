@@ -49,7 +49,7 @@ PF.loadState = async () => { await openDB();
   if (!s) { try { s = JSON.parse(localStorage.getItem("prizna-state")||"null"); } catch(e) {} }
   return s; };
 let saveTimer = null;
-PF.save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(async () => {
+PF.save = (noSync) => { if (!noSync && PF.queueSync && PF.role) PF.queueSync(); clearTimeout(saveTimer); saveTimer = setTimeout(async () => {
   const snap = JSON.parse(JSON.stringify(PF.S));
   const ok = await idb("kv","readwrite", st => st.put(snap, "state"));
   if (ok === null && !db) { try { localStorage.setItem("prizna-state", JSON.stringify(snap)); } catch(e) {} }
@@ -61,6 +61,7 @@ PF.putImg = async (data) => { const id = PF.uid("img"); imgCache.set(id, data);
   return id; };
 PF.getImg = async (id) => { if (!id) return ""; if (imgCache.has(id)) return imgCache.get(id);
   let d = await idb("img","readonly", st => st.get(id)); if (!d) { try { d = localStorage.getItem("pf-img-"+id); } catch(e) {} }
+  if (!d && PF.syncCfg && PF.syncCfg().url) { try { const r = await PF.syncCall({action:"img_get", id}); if (r && r.ok && r.data) { d = r.data; idb("img","readwrite", st => st.put(d, id)); } } catch(e) {} }
   if (d) imgCache.set(id, d); return d || ""; };
 PF.delImg = (id) => { imgCache.delete(id); idb("img","readwrite", st => st.delete(id)); };
 PF.fillImgs = (root=document) => { root.querySelectorAll("img[data-img]").forEach(async el => { const d = await PF.getImg(el.dataset.img); if (d) el.src = d; }); };
@@ -74,7 +75,7 @@ PF.defaultState = () => ({
   ver: D.VERSION, created: Date.now(),
   shop: {...D.SHOP},
   login: {owner:{u:"priznafancy", p:"admin"}, staff:{u:"staff", p:"staff123"}},
-  ownerName: "Rita Thapa · रिता थापा", phones: [...D.PHONES], email: "", devices: [], staffNames: [],
+  ownerName: "Rita Thapa · रिता थापा", phones: [...D.PHONES], email: "", devices: [], staffNames: [], staff: [], leaves: [], staffTx: [], salaryPays: [], taxes: [],
   cats: D.CATS.map(c => ({k:c[0], en:c[1], ne:c[2], words:c[3]})),
   cols: D.COLS.map(c => ({k:c[0], en:c[1], ne:c[2], hex:c[3], words:c[4]})),
   socials: D.SOCIAL.map(s => ({name:s[0], url:s[1]})),
@@ -89,9 +90,9 @@ PF.defaultState = () => ({
 });
 
 /* ---------- audit + alerts ---------- */
-PF.log = (action, detail) => { PF.S.audit.unshift({t:Date.now(), who:PF.whoName(), role:PF.role, action, detail}); if (PF.S.audit.length > 3000) PF.S.audit.length = 3000; };
+PF.log = (action, detail) => { PF.S.audit.unshift({id:PF.uid("au"), t:Date.now(), who:PF.whoName(), role:PF.role, action, detail}); if (PF.S.audit.length > 3000) PF.S.audit.length = 3000; };
 /* bell sound: "ting-ring" with the phone's sound mode (sound / vibrate / silent) */
-PF.soundMode = () => (PF.S && PF.S.opts && PF.S.opts.sound) || "sound";
+PF.soundMode = () => { try { const v = localStorage.getItem("pf-sound"); if (v) return v; } catch(e) {} return (PF.S && PF.S.opts && PF.S.opts.sound) || "sound"; };
 PF.ring = (strong) => { const m = PF.soundMode(); if (m === "silent") return;
   try { navigator.vibrate && navigator.vibrate(strong ? [250,100,250,100,250] : [180,90,180]); } catch(e) {}
   if (m !== "sound") return;
@@ -193,6 +194,67 @@ PF.parse = (raw) => {
     unknown = w.split(" ").slice(0, 3).join(" "); }
   return {kind, rows, sup, credit, unknown, cat: whole.cat};
 };
+
+
+/* ---------- shared data: every phone talks to one Google Sheet (free Apps Script) ---------- */
+const SYNC_COLS = ["items","purchases","sales","returns","orders","customers","credit","suppliers","supplierTx","expenses","closings","alerts","audit","offers","adjust","qrs","docs","staff","leaves","staffTx","salaryPays","taxes","devices"];
+const SET_KEYS = ["shop","login","ownerName","phones","email","cats","cols","socials","delivery","exchange","sizeChart","legal","help","opts"];
+PF.syncCfg = () => { try { return JSON.parse(localStorage.getItem("pf-sync") || "{}"); } catch(e) { return {}; } };
+PF.setSyncCfg = (o) => { try { localStorage.setItem("pf-sync", JSON.stringify(o)); } catch(e) {} };
+PF.syncCall = async (body) => { const c = PF.syncCfg(); if (!c.url) throw new Error("not connected");
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
+  try { const r = await fetch(c.url, {method:"POST", body: JSON.stringify({...body, key: c.key}), headers: {"Content-Type":"text/plain;charset=utf-8"}, redirect:"follow", signal: ctl.signal});
+    return await r.json(); } finally { clearTimeout(tm); } };
+let syncMap = null, syncing = false, syncAgain = false;
+async function loadMap(){ if (!syncMap) syncMap = (await idb("kv","readonly", st => st.get("syncmap"))) || {}; return syncMap; }
+function saveMap(){ const m = JSON.parse(JSON.stringify(syncMap || {})); idb("kv","readwrite", st => st.put(m, "syncmap")); }
+PF.resetSyncMap = async () => { syncMap = {}; saveMap(); };
+function ensureIds(){ const S = PF.S; SYNC_COLS.forEach(k => { if (!Array.isArray(S[k])) S[k] = []; S[k].forEach(r => { if (r && !r.id) r.id = PF.uid(k.slice(0,2)); }); }); }
+PF.recomputeStock = () => { const S = PF.S, mv = {}; const add = (id, q) => { if (id) mv[id] = (mv[id] || 0) + (+q || 0); };
+  S.purchases.forEach(p => add(p.item, p.qty)); S.sales.forEach(s => add(s.item, -(+s.qty || 0))); S.returns.forEach(r => add(r.item, r.qty)); S.adjust.forEach(a => add(a.item, a.diff));
+  S.items.forEach(it => { if (it.base == null) it.base = (+it.stock || 0) - (mv[it.id] || 0); it.stock = it.base + (mv[it.id] || 0);
+    it.bought = S.purchases.filter(p => p.item === it.id).reduce((a, p) => a + (+p.qty || 0), 0); }); };
+const settingsRec = () => { const o = {}; SET_KEYS.forEach(k => o[k] = PF.S[k]); return o; };
+PF.uploadImgs = async (limit = 6) => { let up = []; try { up = JSON.parse(localStorage.getItem("pf-imgup") || "[]"); } catch(e) {}
+  const S = PF.S, ids = new Set(); S.items.forEach(i => (i.photos||[]).forEach(x => ids.add(x))); S.qrs.forEach(q => q.img && ids.add(q.img)); S.docs.forEach(d => d.img && ids.add(d.img));
+  S.staff.forEach(s => s.photo && ids.add(s.photo)); S.taxes.forEach(t => (t.photos||[]).forEach(x => ids.add(x)));
+  let n = 0; for (const id of ids) { if (up.includes(id) || n >= limit) continue;
+    const d = await idb("img","readonly", st => st.get(id)); if (!d) continue;
+    try { const r = await PF.syncCall({action:"img_put", id, data: d}); if (r && r.ok) { up.push(id); n++; } } catch(e) { break; } }
+  try { localStorage.setItem("pf-imgup", JSON.stringify(up)); } catch(e) {} return n; };
+PF.syncNow = async () => { const cfg = PF.syncCfg(); if (!cfg.url) return {ok:false, off:true};
+  if (syncing) { syncAgain = true; return {ok:false, busy:true}; } syncing = true;
+  try { const S = PF.S; ensureIds(); PF.recomputeStock(); await loadMap();
+    const changes = [];
+    SYNC_COLS.forEach(k => { const m = syncMap[k] || (syncMap[k] = {}), seen = new Set();
+      S[k].forEach(r => { const j = JSON.stringify(r); seen.add(r.id); if (m[r.id] !== j) changes.push({c:k, id:r.id, j}); });
+      Object.keys(m).forEach(id => { if (!seen.has(id)) changes.push({c:k, id, del:1}); }); });
+    const sm = syncMap._set || (syncMap._set = {}); const sj = JSON.stringify(settingsRec());
+    if (PF.isOwner() && sm.main !== sj) changes.push({c:"_set", id:"main", j:sj});
+    const res = await PF.syncCall({action:"sync", since: cfg.since || 0, changes});
+    if (!res || !res.ok) throw new Error((res && res.error) || "sync failed");
+    changes.forEach(ch => { const m = ch.c === "_set" ? sm : syncMap[ch.c]; if (ch.del) delete m[ch.id]; else m[ch.id] = ch.j; });
+    let newAlerts = 0;
+    (res.rows || []).forEach(r => { if (r.c === "_set") { if (!r.del && r.j) { try { Object.assign(S, JSON.parse(r.j)); sm.main = r.j; } catch(e) {} } return; }
+      if (!SYNC_COLS.includes(r.c)) return; const arr = S[r.c], m = syncMap[r.c] || (syncMap[r.c] = {}), i = arr.findIndex(x => x.id === r.id);
+      if (r.del) { if (i >= 0) arr.splice(i, 1); delete m[r.id]; return; }
+      let o; try { o = JSON.parse(r.j); } catch(e) { return; }
+      if (i >= 0) arr[i] = o; else { arr.push(o); if (r.c === "alerts" && !o.seen && o.role !== PF.role) newAlerts++; }
+      m[r.id] = r.j; });
+    ["alerts","audit"].forEach(k => S[k].sort((a, b) => b.t - a.t)); if (S.audit.length > 3000) S.audit.length = 3000;
+    PF.recomputeStock();
+    const c2 = PF.syncCfg(); c2.since = res.time; c2.last = Date.now(); c2.err = ""; PF.setSyncCfg(c2);
+    saveMap(); PF.save(true);
+    if (newAlerts && PF.isOwner()) { PF.ring(false); PF.onAlert && PF.onAlert("sync"); }
+    PF.afterSync && PF.afterSync(res.rows || []);
+    PF.uploadImgs().catch(() => {});
+    return {ok:true, got:(res.rows || []).length, sent:changes.length};
+  } catch(e) { const c2 = PF.syncCfg(); c2.err = String(e && e.message || e); PF.setSyncCfg(c2); return {ok:false, error:c2.err}; }
+  finally { syncing = false; if (syncAgain) { syncAgain = false; setTimeout(() => PF.syncNow(), 800); } } };
+let syncSoon = null;
+PF.queueSync = (ms = 2500) => { if (!PF.syncCfg().url) return; clearTimeout(syncSoon); syncSoon = setTimeout(() => PF.syncNow(), ms); };
+setInterval(() => { if (document.visibilityState === "visible" && PF.syncCfg().url && PF.role) PF.syncNow(); }, 25000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && PF.syncCfg().url) PF.syncNow(); });
 
 /* ---------- money totals ---------- */
 PF.saleNet = s => s.qty * s.price;

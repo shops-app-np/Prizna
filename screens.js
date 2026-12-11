@@ -18,7 +18,7 @@ function ask(title, body, yes="Yes · हो", no="No · होइन", strong=f
     r => { r.querySelector("#aY").onclick = () => { closeSheet(); res(true); }; r.querySelector("#aN").onclick = () => { closeSheet(); res(false); }; r.querySelector("[data-close]").onclick = () => { closeSheet(); res(false); }; }); }); }
 const sw = cs => `<span class="sw" style="background:${P.colBg(cs)}"></span>`;
 const thumb = (it, size=72) => it.photos && it.photos[0] ? `<img data-img="${it.photos[0]}" alt="" style="width:${size}px;height:${Math.round(size*1.2)}px;object-fit:cover;border-radius:10px;flex:none;background:var(--tint)">`
-  : `<div style="width:${size}px;height:${Math.round(size*1.3)}px;border-radius:10px;flex:none;overflow:hidden;border:1px solid var(--line)">${P.art(it)}</div>`;
+  : `<div style="width:${size}px;height:${Math.round(size*1.2)}px;border-radius:10px;flex:none;background:${P.colBg(it.cols)};display:grid;place-items:end center;color:#fff;font-size:11px;text-shadow:0 1px 2px #000;padding-bottom:3px">${esc(P.colName(it.cols))}</div>`;
 const stockTag = it => it.stock <= 0 ? `<span class="tag out">Sold out · सकियो</span>` : it.stock <= (it.low ?? S.opts.lowDefault) ? `<span class="tag low">${it.stock} left · बाँकी</span>` : `<span class="tag ok">${it.stock} in stock · स्टकमा</span>`;
 function waLink(phone, text){ const n = String(phone||"").replace(/\D/g,""); return `https://wa.me/${n ? (n.length === 10 ? "977"+n : n) : ""}?text=${encodeURIComponent(text)}`; }
 function download(name, text, type="application/json"){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
@@ -124,8 +124,6 @@ document.addEventListener("click", e => { if (e.target.closest("[data-back]")) b
 .qrfull{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .qrfull img{width:min(94vw,80vh);height:auto;max-height:78vh;object-fit:contain}
 .qrfull b{font-size:24px;color:#222}.qrfull .x2{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#f3e3e7;font-size:22px}
-main#view{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}
-.sheet #sheetIn{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .addbox{border:2px dashed var(--red)!important;color:var(--red)!important;background:transparent!important}`; document.head.appendChild(st); })();
 const BELL = {sound:"🔔", vibrate:"📳", silent:"🔕"};
 function renderBell(){ const n = S && own() ? S.alerts.filter(a => !a.seen).length : 0; const b = $("#bellN"), bl = $("#bell"); if (!b) return; b.hidden = !n; b.textContent = n; bl.hidden = !own();

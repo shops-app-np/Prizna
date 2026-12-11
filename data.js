@@ -1,6 +1,6 @@
 /* Prizna Fancy app: built-in lists. Everything here can be changed inside the app (Settings). */
 window.PF_DATA = {
-VERSION: "4.8",
+VERSION: "5.0",
 SHOP: {en:"Prizna Fancy", ne:"प्रिज्ना फेन्सी", tagline:"Ladies, Gents & Kids Collection · लेडिज, जेन्स तथा किड्स कलेक्सन", address:"Tilottama, Rupandehi · तिलोत्तमा, रुपन्देही", pan:"", phone:"9867100233"},
 PHONES: ["9867100233","9847158871","9857088320"],
 /* [key, English, Nepali, extra words the app should recognise when spoken] */
@@ -71,6 +71,15 @@ BS_START: {ad:"2023-04-14", bs:2080},
 BS: {2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,32,31,32,31,30,30,30,29,30,29,31],2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],2084:[31,31,32,31,31,30,30,30,29,30,30,30],2085:[31,32,31,32,30,31,30,30,29,30,30,30],2086:[30,32,31,32,31,30,30,30,29,30,30,30],2087:[31,31,32,31,31,31,30,29,30,30,30,30],2088:[30,31,32,32,30,31,30,30,29,30,30,30],2089:[30,32,31,32,31,30,30,30,29,30,30,30],2090:[30,32,31,32,31,30,30,30,29,30,30,30],2091:[31,31,32,31,31,31,30,30,29,30,30,30],2092:[30,31,32,32,31,30,30,30,29,30,30,30],2093:[30,32,31,32,31,30,30,30,29,30,30,30],2094:[31,31,32,31,31,30,30,30,29,30,30,30],2095:[31,31,32,31,31,31,30,29,30,30,30,30]},
 BS_MONTHS: [["Baishakh","बैशाख"],["Jestha","जेठ"],["Asar","असार"],["Shrawan","साउन"],["Bhadra","भदौ"],["Asoj","असोज"],["Kartik","कात्तिक"],["Mangsir","मंसिर"],["Poush","पुष"],["Magh","माघ"],["Falgun","फागुन"],["Chaitra","चैत"]],
 DAYS: [["Sunday","आइतबार"],["Monday","सोमबार"],["Tuesday","मङ्गलबार"],["Wednesday","बुधबार"],["Thursday","बिहीबार"],["Friday","शुक्रबार"],["Saturday","शनिबार"]],
+TAXT: [
+ ["Income tax return · आयकर विवरण", "yearly", "Every year by Asoj end (estimate by Poush end). Ask Inland Revenue Office or a tax adviser. · हरेक वर्ष असोज मसान्तभित्र।"],
+ ["Advance tax estimate · अग्रिम कर अनुमान", "yearly", "By Poush end. · पुस मसान्तभित्र।"],
+ ["VAT return · भ्याट विवरण", "monthly", "Only if VAT registered: by the 25th of next month. · VAT दर्ता भए मात्र, अर्को महिनाको २५ गतेभित्र।"],
+ ["Municipality business tax · नगरपालिका व्यवसाय कर", "yearly", "Tilottama Municipality ward office. · तिलोत्तमा नगरपालिका / वडा कार्यालय।"],
+ ["Firm / PAN renewal · फर्म नवीकरण", "yearly", "Check the date on your certificate. · प्रमाणपत्रमा लेखिएको मिति हेर्नुहोस्।"],
+ ["House rent tax · घरभाडा कर", "monthly", "If you pay shop rent. · पसल भाडामा भए।"],
+ ["Social Security Fund · सामाजिक सुरक्षा कोष", "monthly", "If staff are enrolled. · स्टाफ दर्ता भए।"]
+],
 LEGAL: [
 ["E-commerce registration (online selling) · अनलाइन बिक्री दर्ता","Since 2025, anyone selling online, including through Facebook, Instagram, TikTok or WhatsApp, must list the business on the Department of Commerce e-commerce portal (doc.gov.np, 'विद्युतीय व्यापार सूचीकरण'). Unregistered sellers can be fined up to Rs 2 lakh. Prizna Fancy sells on Instagram, so check this first.\n२०८१ को विद्युतीय व्यापार ऐनअनुसार सामाजिक सञ्जालबाट बेच्नेले पनि वाणिज्य विभागको पोर्टलमा दर्ता गर्नुपर्छ। दर्ता नगरे रु २ लाखसम्म जरिवाना हुन सक्छ।"],
 ["Firm registration · फर्म दर्ता","A one-person shop is usually registered as a private firm with the provincial or local trade office. Keep the registration certificate in the shop and renew it on time.\nपसल प्राइभेट फर्मका रूपमा दर्ता गर्नुपर्छ। प्रमाणपत्र पसलमा राख्ने र समयमै नवीकरण गर्ने।"],
