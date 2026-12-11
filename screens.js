@@ -88,11 +88,21 @@ function afterLogin(role){ P.role = role;
     $$("#gbox [data-n]").forEach(b => b.onclick = () => startApp(b.dataset.n));
     $("#sgo").onclick = () => { const n = $("#sn").value.trim(); if (!n) return; if (!S.staffNames.includes(n)) S.staffNames.push(n); startApp(n); };
   } else startApp(""); }
+/* phone Back button: close the open box, else go back one page, else ask before leaving */
+let lastBack = 0, guardOn = false;
+const guard = () => { try { history.pushState({pf: Date.now()}, ""); guardOn = true; } catch(e) {} };
+window.addEventListener("popstate", () => {
+  if (!guardOn || $("#app").hidden) return;
+  if (!$("#sheet").hidden) { closeSheet(); guard(); return; }
+  if (hist.length) { back(); guard(); return; }
+  if (cur[0] !== "home") { hist = []; cur = ["home"]; render(); guard(); return; }
+  if (Date.now() - lastBack < 2500) { guardOn = false; history.back(); return; }
+  lastBack = Date.now(); toast("Press back again to exit · बाहिर जान फेरि थिच्नुहोस्"); guard(); });
 function startApp(staffName){ P.staffName = staffName; ls.set(SES_KEY, JSON.stringify({role:P.role, name:staffName, d:devId()}));
   P.log("Logged in · लगइन", P.whoName()); P.save();
   $("#gate").hidden = true; $("#app").hidden = false; document.body.classList.toggle("big", !!S.opts.big);
   $("#who").innerHTML = (own() ? "Owner · मालिक" : "Staff · स्टाफ") + "<br>" + esc(P.whoName());
-  buildNav(); go("home"); }
+  buildNav(); go("home"); if (!guardOn) guard(); }
 
 /* ================= navigation ================= */
 const ICON = {home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>', stock:'<path d="M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"/>', sales:'<path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 0 1 6 0"/>', acc:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>', more:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
